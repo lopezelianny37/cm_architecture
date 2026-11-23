@@ -13,18 +13,30 @@ export class RecordsController {
   constructor(private readonly recordsService: RecordsService) {}
 
   @Get()
-  getRecords(@AccessToken() token: string, @Query() query: QueryRecordsDto) {
-    return this.recordsService.findAll(token, query);
+  getRecords(
+    @AccessToken() token: string,
+    @CurrentUser() user: CurrentUserPayload,
+    @Query() query: QueryRecordsDto,
+  ) {
+    return this.recordsService.findAll(token, user.id, query);
   }
 
   @Get(':id')
-  getRecord(@AccessToken() token: string, @Param('id') id: string) {
-    return this.recordsService.findOne(token, id);
+  getRecord(
+    @AccessToken() token: string,
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.recordsService.findOne(token, user.id, id);
   }
 
   @Get(':id/motivator-result')
-  getMotivatorResult(@AccessToken() token: string, @Param('id') id: string) {
-    return this.recordsService.getMotivatorResult(token, id);
+  getMotivatorResult(
+    @AccessToken() token: string,
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.recordsService.getMotivatorResult(token, user.id, id);
   }
 
   @Post()
@@ -39,9 +51,10 @@ export class RecordsController {
   @Patch(':id')
   updateRecord(
     @AccessToken() token: string,
+    @CurrentUser() user: CurrentUserPayload,
     @Param('id') id: string,
     @Body() body: UpdateRecordDto,
   ) {
-    return this.recordsService.update(token, id, body);
+    return this.recordsService.update(token, user.id, id, body);
   }
 }

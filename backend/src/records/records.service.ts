@@ -49,7 +49,7 @@ export class RecordsService {
     private readonly motivatorsService: MotivatorsService,
   ) {}
 
-  async findAll(accessToken: string, filters: QueryRecordsDto) {
+  async findAll(accessToken: string, userId: string, filters: QueryRecordsDto) {
     const client = this.db.getUserClient(accessToken);
     const limit = filters.limit ?? 50;
     const offset = filters.offset ?? 0;
@@ -69,9 +69,14 @@ export class RecordsService {
       throw new Error(error.message);
     }
 
+    // Shared roster: SELECT's RLS policy now returns every user's records
+    // (see 20261123_shared_roster_select.sql), so the frontend needs a way
+    // to tell "mine" from "everyone else's" to decide whether to show the
+    // "Abrir" button for a row.
     const rows = (data ?? []).map((record) => ({
       ...record,
       isComplete: isRecordComplete(record),
+      isOwner: record.user_id === userId,
     }));
 
     const filteredByStatus =
@@ -95,7 +100,11 @@ export class RecordsService {
    * Architect-name uniqueness is enforced here, not by a DB constraint
    * (dropped — see supabase/migrations/20261119_import_always_appends.sql,
    * which needs duplicate names allowed for imported records). Manual
-   * creation/renaming should still catch an accidental duplicate.
+   * creation/renaming should still catch an accidental duplicate within the
+   * SAME user's own roster — this was never meant to be a cross-team
+   * constraint, so it's explicitly scoped by user_id rather than left to
+   * rely on RLS (which, since the shared-roster change, no longer filters
+   * SELECT by owner and would otherwise make this check global by accident).
    *
    * Uses .limit(1) + array length rather than .maybeSingle(): an import can
    * now legitimately leave 2+ records sharing a name, and .maybeSingle()
@@ -103,12 +112,14 @@ export class RecordsService {
    */
   private async assertArchitectNameAvailable(
     client: ReturnType<DatabaseService['getUserClient']>,
+    userId: string,
     architectName: string,
     excludeId?: string,
   ) {
     let query = client
       .from('gemba_records')
       .select('id')
+      .eq('user_id', userId)
       .eq('architect_name', architectName)
       .limit(1);
     if (excludeId) {
@@ -123,7 +134,7 @@ export class RecordsService {
   async create(accessToken: string, userId: string, dto: CreateRecordDto) {
     const client = this.db.getUserClient(accessToken);
 
-    await this.assertArchitectNameAvailable(client, dto.architectName);
+    await this.assertArchitectNameAvailable(client, userId, dto.architectName);
 
     const { data, error } = await client
       .from('gemba_records')
@@ -151,7 +162,7 @@ export class RecordsService {
     return data;
   }
 
-  async findOne(accessToken: string, id: string) {
+  async findOne(accessToken: string, userId: string, id: string) {
     const client = this.db.getUserClient(accessToken);
 
     const { data, error } = await client
@@ -164,7 +175,14 @@ export class RecordsService {
       throw new Error(error.message);
     }
 
-    if (!data) {
+    // Explicit app-level ownership check — do NOT rely on RLS here. SELECT
+    // is open to every authenticated user now (shared roster listing), so
+    // RLS no longer filters this query by owner; this comparison is the
+    // only thing standing between "detail view" and any user reading any
+    // other user's full record. Same 404 whether the id doesn't exist at
+    // all or belongs to someone else, so the response can't be used to
+    // probe which record ids exist.
+    if (!data || data.user_id !== userId) {
       throw new NotFoundException('Record not found');
     }
 
@@ -173,22 +191,27 @@ export class RecordsService {
 
   /**
    * See SPEC_MOVING_MOTIVATORS_ADDENDUM.md §4. Looks up this record's
-   * architect_email via the USER-scoped client (RLS enforces owner-only
-   * access — a non-owner's record simply won't be found, 404), then joins
+   * architect_email via the USER-scoped client, then joins
    * moving_motivator_submissions by email via the SERVICE-ROLE client,
    * since authenticated users have zero RLS access to that table.
+   *
+   * Explicit app-level ownership check (same reasoning as findOne()) — RLS
+   * SELECT is open to every authenticated user now, so this can't rely on
+   * RLS to 404 a non-owner the way the old comment here used to assume.
    */
-  async getMotivatorResult(accessToken: string, id: string) {
+  async getMotivatorResult(accessToken: string, userId: string, id: string) {
     const userClient = this.db.getUserClient(accessToken);
 
     const { data: record, error } = await userClient
       .from('gemba_records')
-      .select('architect_email')
+      .select('user_id, architect_email')
       .eq('id', id)
       .maybeSingle();
 
     if (error) throw new Error(error.message);
-    if (!record) throw new NotFoundException('Record not found');
+    if (!record || record.user_id !== userId) {
+      throw new NotFoundException('Record not found');
+    }
 
     if (!record.architect_email) {
       return { found: false };
@@ -219,11 +242,11 @@ export class RecordsService {
     };
   }
 
-  async update(accessToken: string, id: string, dto: UpdateRecordDto) {
+  async update(accessToken: string, userId: string, id: string, dto: UpdateRecordDto) {
     const client = this.db.getUserClient(accessToken);
 
     if (dto.architectName !== undefined) {
-      await this.assertArchitectNameAvailable(client, dto.architectName, id);
+      await this.assertArchitectNameAvailable(client, userId, dto.architectName, id);
     }
 
     const payload: Record<string, unknown> = {};
@@ -239,6 +262,12 @@ export class RecordsService {
       .from('gemba_records')
       .update(payload)
       .eq('id', id)
+      // Explicit app-level ownership check, independent of RLS: this .eq()
+      // is written by this code, not inherited from a policy — if someone
+      // weakens the UPDATE RLS policy later, this still blocks a cross-user
+      // write on its own ("doble capa" with RLS's own UPDATE policy, which
+      // is unchanged and already enforces the same thing at the DB layer).
+      .eq('user_id', userId)
       .select()
       .maybeSingle();
 
