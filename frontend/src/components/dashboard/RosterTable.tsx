@@ -14,6 +14,16 @@ export function RosterTable({ records, onOpen }: RosterTableProps) {
     );
   }
 
+  // Shared roster: everyone's records show up here now, but only the
+  // current user's own rows get an "Abrir" button — surface those first so
+  // the person doesn't have to scroll past the whole team's roster to find
+  // their own architects. Stable sort (Array#sort is stable in all
+  // supported engines), so within each group the backend's own
+  // created_at-desc order is preserved.
+  const sortedRecords = [...records].sort(
+    (a, b) => Number(b.isOwner) - Number(a.isOwner),
+  );
+
   return (
     <div className="overflow-auto">
       <table className="w-full border-collapse">
@@ -30,7 +40,7 @@ export function RosterTable({ records, onOpen }: RosterTableProps) {
           </tr>
         </thead>
         <tbody>
-          {records.map((r) => {
+          {sortedRecords.map((r) => {
             const gapsCount = (r.gaps ?? []).filter((g) => (g.text ?? '').trim().length > 0).length;
             return (
               <tr key={r.id}>
@@ -60,12 +70,14 @@ export function RosterTable({ records, onOpen }: RosterTableProps) {
                 </td>
                 <td className="p-[9px] border-b border-[var(--line)] whitespace-nowrap">{gapsCount}</td>
                 <td className="p-[9px] border-b border-[var(--line)] whitespace-nowrap">
-                  <button
-                    className="print:hidden border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white"
-                    onClick={() => onOpen(r.id)}
-                  >
-                    Abrir
-                  </button>
+                  {r.isOwner && (
+                    <button
+                      className="print:hidden border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white"
+                      onClick={() => onOpen(r.id)}
+                    >
+                      Abrir
+                    </button>
+                  )}
                 </td>
               </tr>
             );

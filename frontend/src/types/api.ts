@@ -7,6 +7,10 @@ export interface RecordRow {
   gaps: Array<{ text?: string; type?: string }> | null;
   csat_score: number | null;
   isComplete: boolean;
+  /** Shared roster: true only for records the current user owns — the
+   * backend computes this (record.user_id === caller), the frontend never
+   * compares raw ids. Controls whether "Abrir" shows for this row. */
+  isOwner: boolean;
 }
 
 export interface RecordsListResponse {
