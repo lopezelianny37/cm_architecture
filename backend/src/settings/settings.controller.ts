@@ -11,11 +11,8 @@ export class SettingsController {
   constructor(private readonly settingsService: SettingsService) {}
 
   @Get()
-  getSettings(
-    @AccessToken() token: string,
-    @CurrentUser() user: CurrentUserPayload,
-  ) {
-    return this.settingsService.getSettings(token, user.id);
+  getSettings(@AccessToken() token: string) {
+    return this.settingsService.getSettings(token);
   }
 
   @Patch()
