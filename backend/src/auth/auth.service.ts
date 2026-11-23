@@ -33,6 +33,12 @@ export class AuthService {
           token_type: data.session?.token_type,
           expires_in: data.session?.expires_in,
         },
+        // Supabase returns no session (but no error either) when the
+        // project's "Confirm email" setting is on: the account exists but
+        // can't log in until the person clicks the confirmation link.
+        // Spelled out explicitly instead of leaving the frontend to infer
+        // it from an absent access_token.
+        needsEmailConfirmation: !data.session,
       };
     } catch (error) {
       if (error instanceof BadRequestException) {

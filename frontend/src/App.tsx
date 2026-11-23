@@ -9,7 +9,7 @@ import { ImportModal } from './components/ImportModal';
 import { Toast } from './components/Toast';
 
 // TODO Fase 7/9: reemplazar por el flujo de login/registro real del SPEC.
-function LoginBridge({
+export function LoginBridge({
   onAuthenticated,
   sessionExpired,
 }: {
@@ -20,19 +20,33 @@ function LoginBridge({
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  function switchMode(next: 'login' | 'signup') {
+    setMode(next);
+    setError(null);
+    setInfo(null);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setInfo(null);
     setLoading(true);
     try {
       if (mode === 'login') {
         await login(email, password);
+        onAuthenticated();
       } else {
-        await signup(email, password);
+        const result = await signup(email, password);
+        if (result.confirmed) {
+          onAuthenticated();
+        } else {
+          setInfo('Revisá tu correo para confirmar tu cuenta antes de iniciar sesión.');
+          setMode('login');
+        }
       }
-      onAuthenticated();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de autenticación');
     } finally {
@@ -47,6 +61,9 @@ function LoginBridge({
         <p className="text-[var(--amber)] text-sm mb-3 bg-[#fff4dc] p-2 rounded-lg">
           Tu sesión expiró. Volvé a iniciar sesión para continuar.
         </p>
+      )}
+      {info && (
+        <p className="text-[var(--amber)] text-sm mb-3 bg-[#fff4dc] p-2 rounded-lg">{info}</p>
       )}
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <input
@@ -75,7 +92,7 @@ function LoginBridge({
         </button>
         <button
           type="button"
-          onClick={() => setMode(mode === 'login' ? 'signup' : 'login')}
+          onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}
           className="text-sm text-[var(--mut)] underline"
         >
           {mode === 'login' ? '¿No tenés cuenta? Registrate' : '¿Ya tenés cuenta? Entrá'}
