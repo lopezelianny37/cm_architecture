@@ -256,9 +256,15 @@ const PUBLIC_MACRODOMAINS = ['CX & Engagement', 'Business Line', 'Enterprise Tec
 const OBSERVATION_LEVELS = { na: 0, no: 1, par: 2, si: 3 };
 
 /* ================= Data model / persistence ================= */
+/** Used both for a brand-new record and to re-key an imported one whose
+ * id collides with one already in DB.records (see importFile()). */
+function freshRecordId() {
+  return 'r' + Date.now() + Math.random().toString(16).slice(2);
+}
+
 function blankRecord() {
   return {
-    id: 'r' + Date.now() + Math.random().toString(16).slice(2),
+    id: freshRecordId(),
     created_at: new Date().toISOString(),
     architect_name: '', macrodomain: '', initiative_name: '', initiative_status: '',
     business_referent: '', architect_email: '',
@@ -1250,10 +1256,35 @@ function importFile(file) {
     try {
       const parsed = JSON.parse(reader.result);
       if (!parsed || !Array.isArray(parsed.records)) throw new Error('invalid');
-      // Always appends — never replaces or deletes existing data (see
-      // frontend's exportImport.ts / records.service.ts import semantics).
-      DB.records = DB.records.concat(parsed.records);
+
+      // Always appends — never replaces or deletes existing data. But a
+      // record's id must stay unique within DB.records: deleteRecord(id)
+      // filters by id, so two records sharing one (e.g. re-importing a
+      // backup you never deleted the originals of, or importing someone
+      // else's individual export of a record you already have) would
+      // both vanish on a single "Eliminar" click. Re-key only the ones
+      // that actually collide (or are missing an id) — anything that
+      // doesn't collide keeps its original id untouched.
+      const seenIds = new Set(DB.records.map(r => r.id));
+      const importedRecords = parsed.records.map(r => {
+        if (!r.id || seenIds.has(r.id)) {
+          const newId = freshRecordId();
+          seenIds.add(newId);
+          return { ...r, id: newId };
+        }
+        seenIds.add(r.id);
+        return r;
+      });
+      DB.records = DB.records.concat(importedRecords);
+
+      // DB.submissions entries have no id at all — they're matched by
+      // email everywhere (findSubmissionForEmail, the duplicate-submit
+      // check), and nothing ever deletes one by id, so there's no
+      // equivalent "two rows vanish together" risk here. Re-importing the
+      // same submission twice just leaves a harmless duplicate row;
+      // findSubmissionForEmail already picks the most recent match.
       if (Array.isArray(parsed.submissions)) DB.submissions = DB.submissions.concat(parsed.submissions);
+
       saveDB();
       $('#importModal').classList.add('hidden');
       openView('home');
