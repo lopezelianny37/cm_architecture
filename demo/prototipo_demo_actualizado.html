@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gemba Arquitectura IB · Prototipo actualizado</title>
+<style>
+:root{--navy:#071d49;--blue:#2875d9;--sky:#eaf3ff;--red:#d71920;--green:#16845b;--amber:#b87500;--bg:#f4f7fb;--card:#fff;--ink:#13213c;--mut:#66738a;--line:#dce3ed;--shadow:0 8px 24px rgba(7,29,73,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.top{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line)}
+.topin{max-width:1280px;margin:auto;padding:10px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:850;color:var(--navy);font-size:16px}
+.brand small{display:block;color:var(--mut);font-size:11px;font-weight:500}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.nav button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:#44516a;font-weight:750}
+.wrap{max-width:1280px;margin:auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:18px;margin-bottom:14px;break-inside:avoid}
+h1{font-size:26px;margin:7px 0}
+h2{font-size:19px;margin:0 0 8px}
+h3{font-size:15px;margin:0 0 6px}
+.lead,.mut{color:var(--mut)}
+.lead{font-size:15px;margin:0}
+.hero{display:grid;grid-template-columns:1.45fr .8fr;gap:14px}
+.note{padding:11px 13px;border-left:4px solid var(--blue);background:var(--sky);border-radius:8px;margin-top:12px}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800}
+.pill.red{background:#fff0f1;color:var(--red)}
+.pill.blue{background:var(--sky);color:var(--blue)}
+.pill.green{background:#e8f7f1;color:var(--green)}
+.pill.amber{background:#fff4dc;color:var(--amber)}
+.grid2,.grid3{display:grid;gap:11px}
+.grid2{grid-template-columns:repeat(2,1fr)}
+.grid3{grid-template-columns:repeat(3,1fr)}
+.f{display:block;font-size:11px;font-weight:750;color:var(--mut)}
+.in{width:100%;margin-top:4px;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-height:42px}
+textarea.in{resize:vertical;min-height:auto}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.metric{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:13px}
+.metric span{display:block;font-size:11px;color:var(--mut)}
+.metric b{font-size:24px;color:var(--navy)}
+.filters{display:grid;grid-template-columns:1fr 1fr .7fr;gap:10px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{min-height:310px}
+.radar{width:100%;height:275px}
+.barrow{display:grid;grid-template-columns:180px 1fr 42px;gap:9px;align-items:center;margin:10px 0}
+.track{height:12px;background:#e8edf4;border-radius:10px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--blue),#6aa5ef);border-radius:10px}
+.scope{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.scope input{width:90px}
+.progress{height:10px;background:#e5eaf1;border-radius:20px;overflow:hidden;flex:1;min-width:180px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--blue),var(--green))}
+.newarch{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.newarch .in{flex:1;min-width:140px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+.tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 11px;color:#44516a;font-weight:800}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tab:disabled{opacity:.5;cursor:not-allowed}
+.section.hidden,.view.hidden{display:none}
+.lens{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0}
+.lh{display:flex;gap:10px}
+.num{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff0f1;color:var(--red);font-weight:900}
+.lb{flex:1}
+.question{font-size:12px;color:var(--mut)}
+.states{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.states label{padding:5px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px}
+.states input{accent-color:var(--red)}
+.evidence{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flowhead,.flowrow{display:grid;grid-template-columns:34px 1.15fr 1fr 1fr 1fr .85fr 1.15fr 34px;gap:7px;align-items:center}
+.flowhead{font-size:10px;font-weight:800;color:var(--mut);margin:8px 0}
+.flowrow{margin:8px 0}
+.stepno{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--blue);font-weight:850}
+.btn{border:0;border-radius:9px;padding:8px 13px;font-weight:800;min-height:42px}
+.primary{background:var(--red);color:#fff}
+.secondary{background:var(--navy);color:#fff}
+.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.danger{color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.ibtn{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;flex:none}
+.gaprow{display:grid;grid-template-columns:1.3fr .9fr 1.1fr 1.1fr 36px;gap:8px;align-items:center;margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:10px}
+.cond{display:grid;grid-template-columns:1.4fr .8fr 1.2fr;gap:9px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.debriefq{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:10px}
+.tablewrap{overflow:auto}
+.roster{width:100%;border-collapse:collapse}
+.roster th,.roster td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.roster th{font-size:11px;color:var(--mut)}
+.empty{text-align:center;padding:30px;color:var(--mut)}
+.modal{position:fixed;inset:0;background:rgba(7,29,73,.45);display:grid;place-items:center;padding:18px;z-index:60}
+.modal.hidden{display:none}
+.modalbox{width:min(560px,100%);background:#fff;border-radius:15px;padding:18px;box-shadow:var(--shadow)}
+.drop{border:2px dashed var(--line);padding:18px;border-radius:12px;text-align:center}
+.toast{position:fixed;right:18px;bottom:18px;background:var(--navy);color:#fff;padding:10px 14px;border-radius:9px;z-index:80;opacity:0;transform:translateY(8px);transition:.2s}
+.toast.show{opacity:1;transform:none}
+.save{font-size:11px;color:var(--green)}
+.priobars{display:flex;align-items:flex-end;gap:9px;height:160px}
+.priobar{flex:1;border-radius:8px 8px 0 0;min-height:4px;background:linear-gradient(180deg,var(--blue),#6aa5ef)}
+.priolabels{display:flex;gap:9px;margin-top:7px}
+.priolabels span{flex:1;font-size:11px;text-align:center;color:var(--mut);line-height:1.2}
+
+/* ---- Public Moving Motivators wizard ---- */
+.pubwrap{min-height:100vh;background:var(--bg)}
+.pubinner{margin:auto;padding:20px}
+.pubinner.narrow{max-width:640px}
+.pubinner.wide{max-width:1400px}
+.pubbrand{font-weight:850;color:var(--navy);font-size:16px;margin-bottom:16px}
+.pubbrand small{display:block;color:var(--mut);font-size:11px;font-weight:500}
+.pubexit{display:inline-block;margin-bottom:10px;font-size:12px;color:var(--mut);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer}
+.s1wrap{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:16px}
+@media(min-width:620px){.s1wrap{grid-template-columns:repeat(5,1fr)}}
+@media(min-width:950px){.s1wrap{grid-template-columns:repeat(10,1fr);gap:14px}}
+.m3card{position:relative;cursor:grab;min-width:0}
+.m3cardin{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff;display:flex;flex-direction:column}
+.m3head{padding:4px;text-align:center}
+.m3head b{display:block;color:#fff;font-size:8px;text-transform:uppercase;letter-spacing:.03em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:950px){.m3head{padding:8px 4px}.m3head b{font-size:11px}}
+@media(min-width:1280px){.m3head{padding:10px 4px}.m3head b{font-size:14px}}
+.m3head.long b{font-size:7px}
+@media(min-width:950px){.m3head.long b{font-size:9px}}
+@media(min-width:1280px){.m3head.long b{font-size:12px}}
+.m3icon{padding:6px;display:flex;align-items:center;justify-content:center;flex:1}
+.m3icon svg{width:36px;height:36px}
+@media(min-width:950px){.m3icon{padding:10px}.m3icon svg{width:48px;height:48px}}
+@media(min-width:1280px){.m3icon{padding:14px}.m3icon svg{width:64px;height:64px}}
+.m3moves{display:flex;gap:4px;justify-content:center;padding:4px}
+@media(min-width:950px){.m3moves{gap:8px;padding:8px}}
+.m3moves button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:14px;flex:none}
+@media(min-width:950px){.m3moves button{width:32px;height:32px;font-size:13px}}
+.m3tip{position:absolute;bottom:100%;margin-bottom:4px;left:50%;transform:translateX(-50%);width:140px;background:var(--navy);color:#fff;font-size:10px;line-height:1.3;border-radius:8px;padding:8px;z-index:20;pointer-events:none}
+.s1top{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--mut);margin-bottom:4px;padding:0 4px}
+
+.s2labels{position:relative;flex:none;width:22px}
+.s2labels span{position:absolute;left:0;transform:translateY(-50%);font-size:9px;font-weight:800;color:var(--mut)}
+@media(min-width:950px){.s2labels span{font-size:11px}}
+.s2track{position:relative;flex:1}
+.s2line{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.s2grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,1fr)}
+.s2col{position:relative;height:100%}
+.s2colline{position:absolute;top:0;bottom:0;left:50%;border-left:1px dashed var(--line)}
+.s2card{position:absolute;left:50%;transform:translate(-50%,-50%);width:36px;height:44px;cursor:grab;touch-action:none}
+@media(min-width:950px){.s2card{width:72px;height:88px}}
+@media(min-width:1280px){.s2card{width:96px;height:118px}}
+.s2cardin{height:100%;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);display:flex;flex-direction:column}
+.s2head{padding:1px 2px;text-align:center}
+@media(min-width:950px){.s2head{padding:4px 2px}}
+@media(min-width:1280px){.s2head{padding:6px 2px}}
+.s2head b{display:block;color:#fff;font-size:6px;text-transform:uppercase;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:950px){.s2head b{font-size:9px}}
+@media(min-width:1280px){.s2head b{font-size:12px}}
+.s2head.long b{font-size:6px}
+@media(min-width:950px){.s2head.long b{font-size:9px}}
+@media(min-width:1280px){.s2head.long b{font-size:12px}}
+.s2iconwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:1px}
+@media(min-width:950px){.s2iconwrap{padding:9px}}
+@media(min-width:1280px){.s2iconwrap{padding:12px}}
+.s2iconwrap svg{width:16px;height:16px}
+@media(min-width:950px){.s2iconwrap svg{width:48px;height:48px}}
+@media(min-width:1280px){.s2iconwrap svg{width:64px;height:64px}}
+.s2val{text-align:center;font-size:8px;font-weight:800;color:var(--navy);line-height:1;padding-bottom:1px}
+@media(min-width:950px){.s2val{font-size:13px;padding-bottom:4px}}
+@media(min-width:1280px){.s2val{font-size:16px}}
+.s2tip{position:absolute;top:100%;margin-top:4px;left:50%;transform:translateX(-50%);width:140px;background:var(--navy);color:#fff;font-size:10px;line-height:1.3;border-radius:8px;padding:8px;z-index:20;pointer-events:none}
+
+@media(max-width:950px){.hero,.charts{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.flowhead{display:none}.flowrow{grid-template-columns:34px 1fr}.flowrow>*:not(.stepno){grid-column:2}.gaprow,.cond{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.nav{margin-left:0}.grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.hero,.charts,.grid2,.grid3,.metrics,.evidence{grid-template-columns:1fr}.barrow{grid-template-columns:120px 1fr 35px}.wrap{padding:12px}.topin{padding:9px 12px}}
+@media print{.top,.tabs,.actions,.btn,.ibtn{display:none!important}.card{box-shadow:none;break-inside:avoid}.section.hidden,.view.hidden{display:block}body{background:#fff}}
+</style>
+</head><body>
+
+<header class="top" id="mainHeader"><div class="topin">
+  <div class="brand">Experimento Gemba · Arquitectura IB<small>Observación y seguimiento de la aplicación real del nuevo rol</small></div>
+  <nav class="nav">
+    <button data-act="export">Descargar información</button>
+    <button data-act="openImport">Cargar información</button>
+    <button data-view="public">Vista pública: Moving Motivators</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="home" class="view"></section>
+<section id="form" class="view hidden"></section>
+</main>
+
+<div id="publicView" class="pubwrap view hidden"></div>
+
+<div id="importModal" class="modal hidden"><div class="modalbox">
+  <h2>Cargar información</h2>
+  <p class="mut">Selecciona el archivo JSON exportado (respaldo completo o un arquitecto individual).</p>
+  <p class="note">Se agregará a tu información existente, sin eliminar nada.</p>
+  <div class="drop"><input id="importFile" type="file" accept="application/json,.json"></div>
+  <div class="actions" style="display:flex;justify-content:flex-end;gap:9px;margin-top:12px">
+    <button class="btn ghost" data-act="closeImport">Cancelar</button>
+    <button class="btn primary" data-act="import">Cargar respaldo</button>
+  </div>
+</div></div>
+
+<div id="toast" class="toast" aria-live="polite"></div>
+
+<script>
+(() => { 'use strict';
+const KEY = 'gemba_arquitectura_ib_demo_actualizado_v1';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+
+/* ================= Constants (byte-matched to frontend/src/constants/gemba.constants.ts) ================= */
+const BEH = [
+  ['Comprende antes de proponer', 'Pregunta por propósito, problema, usuario y resultado esperado antes de hablar de tecnología.'],
+  ['Flujo de valor del negocio y conexión con estrategia y valor', 'Comprende el flujo punta a punta, actores, dependencias y puntos de decisión, y conecta la iniciativa con prioridades estratégicas y valor esperado.'],
+  ['Explora alternativas y trade-offs', 'Compara valor, riesgo, costo, velocidad y complejidad antes de recomendar.'],
+  ['Piensa regional y reutiliza', 'Busca capacidades existentes y cuestiona soluciones aisladas.'],
+  ['Facilita e influye', 'Escucha, resume y desafía supuestos con evidencias; no confía solo en lo que le dicen, va más allá para generar acuerdos con otras áreas, incluso Negocio, aporta dirección y remueve barreras.'],
+  ['Lenguaje apropiado según audiencia', 'Usa conceptos y términos de acuerdo con la audiencia y emplea con naturalidad el lenguaje de negocio propio de la iniciativa.'],
+  ['Hace visible la contribución', 'Explica qué decisión, resultado o valor habilitó Arquitectura.'],
+];
+const BEH_SHORT_LABELS = BEH.map(b => b[0].split(' ').slice(0, 3).join(' '));
+
+const MOT = [
+  ['Aceptación', 'Las personas que me rodean aprueban lo que hago y quién soy.'],
+  ['Curiosidad', 'Tengo muchas cosas que investigar y sobre las cuales pensar.'],
+  ['Libertad', 'Soy independiente de otros con mi trabajo y mis responsabilidades.'],
+  ['Estatus', 'Mi posición es buena y reconocida por las personas que trabajan conmigo.'],
+  ['Meta', 'Mi propósito en la vida se refleja en el trabajo que hago.'],
+  ['Honor', 'Mis valores personales se reflejan en cómo trabajo.'],
+  ['Maestría', 'Mi trabajo desafía mis competencias, pero sigue dentro de mis capacidades.'],
+  ['Orden', 'Existen suficientes reglas y políticas para un ambiente estable.'],
+  ['Poder', 'Hay suficiente espacio para influir en lo que sucede a mi alrededor.'],
+  ['Relaciones', 'Tengo buenas relaciones sociales con las personas en mi trabajo.'],
+];
+const MOT_NAMES = MOT.map(m => m[0]);
+const MOT_DESC = Object.fromEntries(MOT);
+const MOT_COLORS = {
+  Curiosidad: '#E08E3F', Honor: '#4A8FC2', Aceptación: '#E6CC3D', Maestría: '#5B9DA0',
+  Poder: '#A6A23A', Libertad: '#B8432E', Relaciones: '#2F7A4D', Orden: '#EAB8CC',
+  Meta: '#4F3487', Estatus: '#C97C92',
+};
+function isLongMotName(name) { return name.length >= 9; }
+
+const TYPES = ['Conocimiento', 'Competencia'];
+const WASTE_TYPES = ['Retrabajo', 'Supuesto', 'Espera', 'Oportunidad'];
+const COND = [
+  ['Acceso a Negocio', '¿Tuvo acceso directo al referente cuando lo necesitó?'],
+  ['Participación temprana', '¿Arquitectura entró antes de que problema y solución estuvieran cerrados?'],
+  ['Información', '¿Tuvo estrategia, KPIs, portafolio, dependencias y capacidades disponibles?'],
+  ['Tiempo / prioridad', '¿Tuvo espacio para discovery y análisis, o las urgencias lo impidieron?'],
+  ['Claridad de rol', '¿Estaba claro qué lideraba, en qué contribuía y qué acompañaba Arquitectura?'],
+  ['Patrocinio / liderazgo', '¿El entorno respaldó que desafiara supuestos y cocreara con Negocio?'],
+  ['Foros y gobernanza', '¿Los foros permitieron explorar alternativas y tomar decisiones con evidencia?'],
+];
+const FLOWQ = [
+  '¿En qué paso entró Negocio?',
+  '¿Cuándo apareció una solución?',
+  '¿Qué paso generó mayor espera o retrabajo?',
+  '¿Qué paso faltó y hubiera cambiado la decisión?',
+];
+const PUBLIC_MACRODOMAINS = ['CX & Engagement', 'Business Line', 'Enterprise Technology', 'Enablement Service', 'Technology Foundation'];
+
+const OBSERVATION_LEVELS = { na: 0, no: 1, par: 2, si: 3 };
+
+/* ================= Data model / persistence ================= */
+function blankRecord() {
+  return {
+    id: 'r' + Date.now() + Math.random().toString(16).slice(2),
+    created_at: new Date().toISOString(),
+    architect_name: '', macrodomain: '', initiative_name: '', initiative_status: '',
+    business_referent: '', architect_email: '',
+    prep_value: '', prep_barrier: '',
+    behaviors: BEH.map(() => ({ state: 'na', fact: '', artifact: '' })),
+    flow_steps: [
+      { step: 'Recibe / identifica la necesidad', objective: '', with: '', out: '', waste: '', observations: '' },
+      { step: 'Comprende / analiza', objective: '', with: '', out: '', waste: '', observations: '' },
+      { step: 'Explora / recomienda', objective: '', with: '', out: '', waste: '', observations: '' },
+    ],
+    debrief_strength: '', debrief_selfgap: '', debrief_block: '', debrief_try: '',
+    flow_qa: ['', '', '', ''],
+    gaps: [],
+    conditions: COND.map(() => ({ status: '', evidence: '' })),
+  };
+}
+
+let DB = loadDB();
+let currentId = null;
+let currentTab = 'prep';
+
+function loadDB() {
+  try {
+    const x = JSON.parse(localStorage.getItem(KEY));
+    if (x && Array.isArray(x.records)) return { target: x.target || 5, records: x.records, submissions: x.submissions || [] };
+  } catch (e) {}
+  return { target: 5, records: [], submissions: [] };
+}
+function saveDB() { localStorage.setItem(KEY, JSON.stringify(DB)); }
+function currentRecord() { return DB.records.find(r => r.id === currentId) || null; }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+// Last-resort safety net: if any click handler throws for a reason this file
+// didn't anticipate (e.g. a browser-specific quirk), surface it instead of
+// leaving the user looking at a button that silently "does nothing".
+window.addEventListener('error', e => {
+  console.error('Uncaught error:', e.error || e.message);
+  toast('Ocurrió un error inesperado. Mirá la consola (F12) para más detalle.');
+});
+function isRecordComplete(r) {
+  const hasObserved = (r.behaviors || []).some(b => b.state !== 'na');
+  const hasGap = (r.gaps || []).some(g => (g.text || '').trim().length > 0);
+  const hasFlow = (r.flow_steps || []).some(f => f.objective || f.out);
+  return hasObserved && hasGap && hasFlow;
+}
+function diagReady(r) {
+  const hasObserved = (r.behaviors || []).some(b => b.state !== 'na');
+  const hasFlow = (r.flow_steps || []).some(f => f.objective || f.out);
+  return hasObserved && hasFlow;
+}
+
+/** Deletes one architect's record entirely (not a flow step / gap row —
+ * the whole DB.records entry). Only ever splices an element out of the
+ * array; never renames or reshapes anything, so an export taken right
+ * after still has the exact same JSON shape the import flow expects. */
+function deleteRecord(id) {
+  const r = DB.records.find(x => x.id === id);
+  if (!r) return;
+  const label = r.architect_name ? `"${r.architect_name}"` : 'este registro';
+  if (!confirm(`¿Eliminar el registro de ${label}? Esta acción no se puede deshacer.`)) return;
+
+  DB.records = DB.records.filter(x => x.id !== id);
+  saveDB();
+  toast('Registro eliminado');
+
+  if (currentId === id) {
+    currentId = null;
+    openView('home');
+  } else {
+    renderHome();
+  }
+}
+
+/* ================= Radar (SVG) — identical math to RadarChart.tsx ================= */
+function radarSvg(labels, values, color, opts) {
+  opts = opts || {};
+  const strokeWidth = opts.strokeWidth || 2;
+  const fillOpacity = opts.fillOpacity != null ? opts.fillOpacity : 0.2;
+  const highlightRingLevel = opts.highlightRingLevel;
+  const cx = 210, cy = 142, R = 105, n = labels.length;
+  const pt = (i, v) => {
+    v = v == null ? 1 : v;
+    const a = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+    return [cx + Math.cos(a) * R * v, cy + Math.sin(a) * R * v];
+  };
+  let h = '';
+  [1, 2, 3, 4].forEach(l => {
+    const p = labels.map((_, i) => pt(i, l / 4).join(',')).join(' ');
+    const on = l === highlightRingLevel;
+    h += `<polygon points="${p}" fill="none" stroke="${on ? '#d71920' : '#dce3ed'}" stroke-width="${on ? 1.5 : 1}"/>`;
+  });
+  labels.forEach((label, i) => {
+    const [x, y] = pt(i);
+    const [qx, qy] = pt(i, 1.22);
+    const anchor = qx < cx - 10 ? 'end' : qx > cx + 10 ? 'start' : 'middle';
+    h += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#dce3ed"/>`;
+    h += `<text x="${qx}" y="${qy}" text-anchor="${anchor}" font-size="10" fill="#66738a">${esc(label)}</text>`;
+  });
+  const poly = values.map((v, i) => pt(i, Math.max(0, Math.min(1, v))).join(',')).join(' ');
+  h += `<polygon points="${poly}" fill="${color}" fill-opacity="${fillOpacity}" stroke="${color}" stroke-width="${strokeWidth}"/>`;
+  values.forEach((v, i) => {
+    const [x, y] = pt(i, Math.max(0, Math.min(1, v)));
+    h += `<circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`;
+  });
+  return `<svg class="radar" viewBox="0 0 420 290">${h}</svg>`;
+}
+
+function priorityBarsHtml(items) {
+  // items: [{motivator, score}] pre-sorted ascending by score (1 = most important)
+  const heights = items.map(it => Math.max(0, 10 - it.score));
+  const max = Math.max(1, ...heights);
+  const bars = items.map((it, i) => `<div class="priobar" style="height:${(heights[i] / max) * 100}%" title="${esc(it.motivator)}: prioridad ${it.score}"></div>`).join('');
+  const labels = items.map(it => `<span>${esc(it.motivator)}</span>`).join('');
+  return `<div class="priobars">${bars}</div><div class="priolabels">${labels}</div>`;
+}
+function impactToRadius(impact) { return (impact + 4) / 8; }
+
+/* ================= Motivator icons (original line art, same designs as MotivatorIcon.tsx) ================= */
+function motivatorIconSvg(name) {
+  const S = 'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"';
+  const body = ({
+    'Curiosidad': `<circle cx="20" cy="20" r="11" ${S}/><line x1="28.5" y1="28.5" x2="39" y2="39" ${S}/>`,
+    'Honor': `<path d="M18 26 L13 40 L24 34 L35 40 L30 26" ${S}/><circle cx="24" cy="18" r="10" ${S}/><path d="M24 12 L26 17 L31 17.5 L27 21 L28.5 26 L24 23 L19.5 26 L21 21 L17 17.5 L22 17 Z" fill="currentColor" stroke="none"/>`,
+    'Aceptación': `<circle cx="24" cy="17" r="8" ${S}/><circle cx="21" cy="16" r="1.3" fill="currentColor" stroke="none"/><circle cx="27" cy="16" r="1.3" fill="currentColor" stroke="none"/><path d="M19.5 20 Q24 24 28.5 20" ${S}/><path d="M9 40 Q24 24 39 40" ${S}/>`,
+    'Maestría': `<path d="M9 20 L9 17 L12 17 L12 19 L15 19 L15 17 L18 17 L18 19 L21 19 L21 17 L24 17 L24 20 L22 23 L22 37 L11 37 L11 23 Z" ${S}/><circle cx="34" cy="16" r="4.5" ${S}/><path d="M28 37 L31 24 L37 24 L40 37 Z" ${S}/>`,
+    'Poder': `<path d="M6 30 L6 20 Q6 18 8 18 Q10 18 10 20 L10 28 L11 16 Q11 14 13 14 Q15 14 15 16 L15 27 L16 15 Q16 13 18 13 Q20 13 20 15 L20 27 L21 18 Q21 16 23 16 Q25 16 25 18 L25 32 Q25 38 19 38 L13 38 Q8 38 6 34 Z" ${S}/><rect x="29" y="18" width="5" height="14" rx="1" transform="rotate(8 31.5 25)" ${S}/><rect x="35" y="16" width="5" height="14" rx="1" transform="rotate(16 37.5 23)" ${S}/><rect x="41" y="14" width="5" height="14" rx="1" transform="rotate(24 43.5 21)" ${S}/>`,
+    'Libertad': `<path d="M6 28 Q11 20 16 28 Q21 20 26 28" ${S}/><path d="M29 16 Q29 12 33 12 Q34 9 38 10 Q42 10 42 14 Q45 14 45 17 Q45 20 42 20 L30 20 Q28 20 28 18 Q28 16 29 16 Z" ${S}/>`,
+    'Relaciones': `<path d="M7 12 H25 Q27 12 27 14 V22 Q27 24 25 24 H14 L8 29 L9.5 24 H9 Q7 24 7 22 Z" ${S}/><path d="M21 20 H39 Q41 20 41 22 V30 Q41 32 39 32 H28 L22 37 L23.5 32 H23 Q21 32 21 30 Z" ${S}/>`,
+    'Orden': `<rect x="10" y="28" width="12" height="12" ${S}/><rect x="26" y="28" width="12" height="12" ${S}/><rect x="18" y="14" width="12" height="12" ${S}/>`,
+    'Meta': `<path d="M6 38 L17 16 L28 38 Z" ${S}/><line x1="17" y1="16" x2="17" y2="7" ${S}/><path d="M17 7 L24 10 L17 13 Z" fill="currentColor" stroke="none"/><path d="M30 24 Q30 21 33 21 Q34 18.5 37 19.5 Q40 19.5 40 22.5 Q42.5 22.5 42.5 25 Q42.5 27.5 40 27.5 L31 27.5 Q29.5 27.5 29.5 25.5 Q29.5 24 30 24 Z" ${S}/>`,
+    'Estatus': `<rect x="6" y="24" width="11" height="14" ${S}/><rect x="18.5" y="16" width="11" height="22" ${S}/><rect x="31" y="28" width="11" height="10" ${S}/><text x="11.5" y="33" font-size="8" text-anchor="middle" fill="currentColor" stroke="none">2</text><text x="24" y="29" font-size="8" text-anchor="middle" fill="currentColor" stroke="none">1</text><text x="36.5" y="35" font-size="8" text-anchor="middle" fill="currentColor" stroke="none">3</text>`,
+  })[name] || `<circle cx="24" cy="24" r="12" ${S}/>`;
+  return `<svg viewBox="0 0 48 48" width="100%" height="100%">${body}</svg>`;
+}
+
+/* ================= Home view ================= */
+let filterMacro = 'all';
+let filterStatus = 'all';
+
+function macrodomainOptionsFromAll() {
+  return [...new Set(DB.records.map(r => (r.macrodomain || '').trim()).filter(Boolean))].sort();
+}
+
+function renderHome() {
+  const macroOptions = macrodomainOptionsFromAll();
+  if (!macroOptions.includes(filterMacro)) filterMacro = 'all';
+
+  // metrics/radar/motivators-summary: macrodomain-filtered only (never by status) — matches useDashboardData.ts.
+  const macroFiltered = DB.records.filter(r => filterMacro === 'all' || r.macrodomain === filterMacro);
+  // roster table: macrodomain + status filtered.
+  const rosterRows = macroFiltered.filter(r => {
+    if (filterStatus === 'all') return true;
+    return filterStatus === 'complete' ? isRecordComplete(r) : !isRecordComplete(r);
+  });
+
+  const totalArchitects = macroFiltered.length;
+  const completeRecords = macroFiltered.filter(isRecordComplete).length;
+  const allGaps = macroFiltered.flatMap(r => (r.gaps || []).filter(g => (g.text || '').trim()));
+  const totalGaps = allGaps.length;
+
+  const observationValues = BEH.map((_, i) => {
+    const levels = macroFiltered.map(r => OBSERVATION_LEVELS[(r.behaviors || [])[i]?.state || 'na'] ?? 0);
+    const avg = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length : 0;
+    return avg / 3;
+  });
+
+  const subsForTeam = DB.submissions.filter(s => filterMacro === 'all' || s.macrodomain === filterMacro);
+  const sampleSize = subsForTeam.length;
+  const teamRadarValues = MOT_NAMES.map(name => {
+    const vals = subsForTeam.map(s => (s.impacts.find(i => i.motivator === name) || {}).impact).filter(v => v != null);
+    const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    return impactToRadius(avg);
+  });
+  const teamBars = MOT_NAMES.map(name => {
+    const vals = subsForTeam.map(s => (s.priorities.find(p => p.motivator === name) || {}).priorityOrder).filter(v => v != null);
+    const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+    return { motivator: name, avgPriorityOrder: avg };
+  }).sort((a, b) => a.avgPriorityOrder - b.avgPriorityOrder);
+
+  const gapCounts = Object.fromEntries(TYPES.map(t => [t, 0]));
+  allGaps.forEach(g => { gapCounts[g.type] = (gapCounts[g.type] || 0) + 1; });
+  const gapMax = Math.max(1, ...Object.values(gapCounts));
+
+  const pct = Math.min(100, Math.round((DB.records.length / Math.max(1, DB.target)) * 100));
+
+  const teamMotHtml = sampleSize === 0
+    ? `<p class="mut">Todavía no hay autoevaluaciones registradas para este filtro.</p>`
+    : `<div class="grid2">
+         <div><h3>Radar de impacto</h3>${radarSvg(MOT_NAMES, teamRadarValues, '#2875d9', { highlightRingLevel: 2 })}</div>
+         <div><h3>Prioridad</h3>${priorityBarsHtml(teamBars.map(b => ({ motivator: b.motivator, score: b.avgPriorityOrder })))}</div>
+       </div>`;
+
+  const rosterHtml = rosterRows.length === 0
+    ? `<tr><td colspan="7" class="empty">Aún no hay arquitectos registrados. Crea el primer ciclo.</td></tr>`
+    : rosterRows.map(r => {
+        const gapsCount = (r.gaps || []).filter(g => (g.text || '').trim()).length;
+        const complete = isRecordComplete(r);
+        return `<tr>
+          <td><b>${esc(r.architect_name || 'Sin nombre')}</b></td>
+          <td>${esc(r.macrodomain || '—')}</td>
+          <td>${esc(r.initiative_name || '—')}</td>
+          <td>${esc(r.initiative_status || '—')}</td>
+          <td><span class="pill ${complete ? 'green' : 'amber'}">${complete ? 'Completo' : 'En curso'}</span></td>
+          <td>${gapsCount}</td>
+          <td style="display:flex;gap:6px">
+            <button class="btn ghost" data-open="${esc(r.id)}">Abrir</button>
+            <button class="btn ghost danger" data-delete="${esc(r.id)}">Eliminar</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+  $('#home').innerHTML = `
+    <div class="hero">
+      <div class="card">
+        <span class="pill red">Hipótesis 1 · alcance reducido</span>
+        <h1>Del entendimiento a la aplicación real del nuevo rol</h1>
+        <p class="lead">No busca puntuar personas. Busca identificar qué necesita cambiar en el arquitecto y qué necesita cambiar en el sistema para que el nuevo rol pueda ejercerse.</p>
+        <div class="note"><b>Hipótesis de observación:</b> Si observamos a los arquitectos en su trabajo diario, podremos identificar y diagnosticar brechas en las capacidades necesarias para comprender el negocio, cocrear soluciones y tomar decisiones orientadas al valor.</div>
+      </div>
+      <div class="card">
+        <h3>Avance del ciclo</h3>
+        <div class="scope">
+          <label class="f">Alcance propuesto<input id="target" class="in" type="number" min="1" max="500" value="${DB.target}"></label>
+          <div class="progress"><i id="scopebar" style="width:${pct}%"></i></div>
+          <b id="scopepct">${pct}%</b>
+        </div>
+        <p class="mut">El alcance crece por ciclos: MVP de 5 arquitectos → piloto ampliado → expansión → escala, según evidencia.</p>
+        <div class="newarch">
+          <input id="newArchName" class="in" placeholder="Nombre del arquitecto">
+          <select id="newArchMacro" class="in">
+            <option value="">Seleccioná un macrodominio</option>
+            ${PUBLIC_MACRODOMAINS.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('')}
+          </select>
+          <button class="btn primary" id="btnNewArch" disabled>+ Nuevo arquitecto / ciclo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="filters">
+        <label class="f">Arquitectura<select class="in" disabled><option>Arquitectura IB</option></select></label>
+        <label class="f">Macrodominio<select id="filterMacroSel" class="in">
+          <option value="all">Todos los macrodominios</option>
+          ${macroOptions.map(m => `<option value="${esc(m)}" ${filterMacro === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+        </select></label>
+        <label class="f">Vista<select id="filterStatusSel" class="in">
+          <option value="all" ${filterStatus === 'all' ? 'selected' : ''}>Todos</option>
+          <option value="complete" ${filterStatus === 'complete' ? 'selected' : ''}>Diagnóstico completo</option>
+          <option value="open" ${filterStatus === 'open' ? 'selected' : ''}>En curso</option>
+        </select></label>
+      </div>
+    </div>
+
+    <div class="metrics">
+      <div class="metric"><span>Arquitectos en alcance</span><b>${totalArchitects}</b></div>
+      <div class="metric"><span>Diagnóstico completo</span><b>${completeRecords}</b></div>
+      <div class="metric"><span>Brechas identificadas</span><b>${totalGaps}</b></div>
+    </div>
+
+    <div class="card chartbox">
+      <h2>Radar de observaciones</h2>
+      <p class="mut">El centro indica que el comportamiento no aplicó; se aleja del centro según fue no observado, parcial u observado.</p>
+      ${radarSvg(BEH_SHORT_LABELS, observationValues, '#d71920', { strokeWidth: 2.5, fillOpacity: 0.28 })}
+    </div>
+
+    <div class="card">
+      <h2>Moving Motivators del equipo</h2>
+      <p class="mut" style="margin-bottom:8px">Promedio de la autoevaluación pública completada por los arquitectos.</p>
+      ${teamMotHtml}
+    </div>
+
+    <div class="card">
+      <h2>Brechas identificadas por clasificación</h2>
+      <div>${TYPES.map(t => `<div class="barrow"><span>${esc(t)}</span><div class="track"><div class="fill" style="width:${(gapCounts[t] / gapMax) * 100}%"></div></div><b>${gapCounts[t]}</b></div>`).join('')}</div>
+    </div>
+
+    <div class="card">
+      <h2>Seguimiento de arquitectos</h2>
+      <div class="tablewrap"><table class="roster">
+        <thead><tr><th>Arquitecto</th><th>Macrodominio</th><th>Iniciativa</th><th>Estado de la iniciativa</th><th>Baseline</th><th>Brechas</th><th></th></tr></thead>
+        <tbody>${rosterHtml}</tbody>
+      </table></div>
+    </div>
+  `;
+
+  wireHomeInteractions();
+}
+
+function wireHomeInteractions() {
+  // Wired FIRST and on their own: these are the interactions that must
+  // never be skipped. If anything below throws (a selector not matching
+  // for any reason), it must not be able to prevent "Abrir"/"Eliminar"
+  // from working.
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => openForm(b.dataset.open)));
+  $$('[data-delete]').forEach(b => b.addEventListener('click', () => deleteRecord(b.dataset.delete)));
+
+  try {
+    $('#target').addEventListener('input', e => {
+      DB.target = Math.max(1, +e.target.value || 1);
+      saveDB();
+      const pct = Math.min(100, Math.round((DB.records.length / Math.max(1, DB.target)) * 100));
+      $('#scopebar').style.width = pct + '%';
+      $('#scopepct').textContent = pct + '%';
+    });
+    $('#filterMacroSel').addEventListener('change', e => { filterMacro = e.target.value; renderHome(); });
+    $('#filterStatusSel').addEventListener('change', e => { filterStatus = e.target.value; renderHome(); });
+
+    const nameEl = $('#newArchName'), macroEl = $('#newArchMacro'), btn = $('#btnNewArch');
+    function updateBtn() { btn.disabled = !(nameEl.value.trim() && macroEl.value); }
+    nameEl.addEventListener('input', updateBtn);
+    macroEl.addEventListener('change', updateBtn);
+    updateBtn();
+    btn.addEventListener('click', () => {
+      const name = nameEl.value.trim(), macro = macroEl.value;
+      if (!name || !macro) return;
+      const r = blankRecord();
+      r.architect_name = name;
+      r.macrodomain = macro;
+      DB.records.push(r);
+      saveDB();
+      openForm(r.id);
+    });
+  } catch (err) {
+    console.error('wireHomeInteractions: non-roster wiring failed', err);
+    toast('Hubo un problema inicializando la página. Mirá la consola (F12) para más detalle.');
+  }
+}
+
+/* ================= FormView (architect profile) ================= */
+const STATE_OPTIONS = [['si', '✓ Observado'], ['par', '◐ Parcial'], ['no', '○ No observado'], ['na', 'N/A']];
+
+function individualObsRadar(behaviors) {
+  return behaviors.map(b => (OBSERVATION_LEVELS[b.state] ?? 0) / 3);
+}
+
+function findSubmissionForEmail(email) {
+  if (!email || !email.trim()) return null;
+  const needle = email.trim().toLowerCase();
+  const matches = DB.submissions.filter(s => s.email.trim().toLowerCase() === needle);
+  if (!matches.length) return null;
+  matches.sort((a, b) => new Date(b.submittedAt) - new Date(a.submittedAt));
+  return matches[0];
+}
+
+function motResultHtml(r) {
+  const sub = findSubmissionForEmail(r.architect_email);
+  if (!sub) {
+    return `<p class="mut">Pendiente de autoevaluación. Compartí el enlace con el arquitecto para que complete su autoevaluación de Moving Motivators.</p>`;
+  }
+  const radarValues = MOT_NAMES.map(name => impactToRadius(((sub.impacts.find(i => i.motivator === name)) || {}).impact || 0));
+  const barItems = MOT_NAMES.map(name => ({
+    motivator: name,
+    score: ((sub.priorities.find(p => p.motivator === name)) || {}).priorityOrder ?? MOT_NAMES.length,
+  })).sort((a, b) => a.score - b.score);
+  return `<div class="grid2">
+    <div><h3>Impacto declarado</h3>${radarSvg(MOT_NAMES, radarValues, '#2875d9', { highlightRingLevel: 2 })}</div>
+    <div><h3>Prioridad declarada</h3>${priorityBarsHtml(barItems)}</div>
+  </div>`;
+}
+
+function behaviorsHtml(r) {
+  return BEH.map((def, i) => {
+    const b = r.behaviors[i];
+    return `<div class="lens"><div class="lh"><span class="num">${i + 1}</span><div class="lb">
+      <h3>${esc(def[0])}</h3><div class="question">${esc(def[1])}</div>
+      <div class="states">${STATE_OPTIONS.map(([v, label]) => `<label><input type="radio" name="beh${i}" data-beh-idx="${i}" value="${v}" ${b.state === v ? 'checked' : ''}> ${label}</label>`).join('')}</div>
+      <div class="evidence">
+        <label class="f">Hecho observado<textarea class="in" rows="2" data-beh-idx="${i}" data-beh-key="fact" placeholder="Hecho, cita o decisión; no juicio.">${esc(b.fact)}</textarea></label>
+        <label class="f">Evidencia / artefacto<textarea class="in" rows="2" data-beh-idx="${i}" data-beh-key="artifact" placeholder="Documento, correo, canvas, decisión, captura…">${esc(b.artifact)}</textarea></label>
+      </div>
+    </div></div></div>`;
+  }).join('');
+}
+
+function flowHtml(r) {
+  return r.flow_steps.map((f, i) => `<div class="flowrow">
+    <span class="stepno">${i + 1}</span>
+    <input class="in" data-flow-idx="${i}" data-flow-key="step" value="${esc(f.step)}" placeholder="Qué hizo">
+    <input class="in" data-flow-idx="${i}" data-flow-key="objective" value="${esc(f.objective)}" placeholder="Objetivo del paso">
+    <input class="in" data-flow-idx="${i}" data-flow-key="with" value="${esc(f.with)}" placeholder="Con quién">
+    <input class="in" data-flow-idx="${i}" data-flow-key="out" value="${esc(f.out)}" placeholder="Salida / decisión">
+    <select class="in" data-flow-idx="${i}" data-flow-key="waste"><option value="">Clasificar…</option>${WASTE_TYPES.map(w => `<option ${f.waste === w ? 'selected' : ''}>${esc(w)}</option>`).join('')}</select>
+    <input class="in" data-flow-idx="${i}" data-flow-key="observations" value="${esc(f.observations)}" placeholder="Observaciones">
+    <button class="ibtn" data-delflow="${i}" aria-label="Eliminar paso ${i + 1}">×</button>
+  </div>`).join('');
+}
+
+function gapsHtml(r) {
+  return r.gaps.map((g, i) => `<div class="gaprow">
+    <input class="in" data-gap-idx="${i}" data-gap-key="text" value="${esc(g.text)}" placeholder="Brecha / hallazgo">
+    <select class="in" data-gap-idx="${i}" data-gap-key="type">${TYPES.map(t => `<option ${g.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+    <input class="in" data-gap-idx="${i}" data-gap-key="evidence" value="${esc(g.evidence)}" placeholder="Evidencia">
+    <input class="in" data-gap-idx="${i}" data-gap-key="condition" value="${esc(g.condition)}" placeholder="Condición para ejercer el rol">
+    <button class="ibtn" data-delgap="${i}" aria-label="Eliminar brecha ${i + 1}">×</button>
+  </div>`).join('');
+}
+
+function condHtml(r) {
+  return COND.map((def, i) => {
+    const c = r.conditions[i];
+    return `<div class="cond"><div><b>${esc(def[0])}</b><div class="question">${esc(def[1])}</div></div>
+      <select class="in" data-cond-idx="${i}" data-cond-key="status">
+        <option value="" ${c.status === '' ? 'selected' : ''}>Sin observar</option>
+        <option value="si" ${c.status === 'si' ? 'selected' : ''}>Sí, habilitada</option>
+        <option value="par" ${c.status === 'par' ? 'selected' : ''}>Parcial</option>
+        <option value="no" ${c.status === 'no' ? 'selected' : ''}>No, es barrera</option>
+      </select>
+      <input class="in" data-cond-idx="${i}" data-cond-key="evidence" value="${esc(c.evidence)}" placeholder="Evidencia / acción sistémica">
+    </div>`;
+  }).join('');
+}
+
+function flowQAHtml(r) {
+  return FLOWQ.map((q, i) => `<label class="f debriefq">${esc(q)}<textarea class="in" rows="2" data-flowqa-idx="${i}">${esc(r.flow_qa[i] || '')}</textarea></label>`).join('');
+}
+
+/** Flow-step text inputs (objective/out) mutate the record without a full
+ * re-render (to keep focus while typing) — but that can flip diagReady(),
+ * so the Diagnóstico tab's enabled/disabled state is patched directly
+ * instead of waiting for the next full render. */
+function updateDiagTabState() {
+  const r = currentRecord();
+  const tabBtn = $('[data-tab="diag"]');
+  if (!r || !tabBtn) return;
+  const ready = diagReady(r);
+  tabBtn.disabled = !ready;
+  tabBtn.title = ready ? '' : 'Registra al menos 1 comportamiento observado y 1 paso de flujo con objetivo/salida antes de continuar';
+  tabBtn.textContent = `2 · Diagnóstico${!ready ? ' ⚠' : ''}`;
+}
+
+function openForm(id) {
+  if (!id) {
+    console.error('openForm called with an empty id');
+    toast('No se pudo abrir el registro (id vacío). Mirá la consola (F12).');
+    return;
+  }
+  currentId = id;
+  currentTab = 'prep';
+  openView('form');
+}
+
+function macrodomainSelectHtml(selected, selectId) {
+  const legacy = selected && !PUBLIC_MACRODOMAINS.includes(selected)
+    ? `<option value="${esc(selected)}" selected>${esc(selected)} (macrodominio anterior)</option>` : '';
+  return `<select class="in" id="${selectId}">
+    <option value="">Seleccioná un macrodominio</option>
+    ${legacy}
+    ${PUBLIC_MACRODOMAINS.map(m => `<option value="${esc(m)}" ${selected === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+  </select>`;
+}
+
+function renderForm() {
+  const r = currentRecord();
+  if (!r) {
+    console.error('renderForm: no record matches currentId', currentId, '— records:', DB.records.map(x => x.id));
+    toast('No se encontró ese registro. Volviendo al home.');
+    openView('home');
+    return;
+  }
+  if (currentTab === 'diag' && !diagReady(r)) currentTab = 'prep';
+  const ready = diagReady(r);
+  const wizUrl = '[Demo] el enlace real apunta a /motivadores — aquí, usá "Vista pública: Moving Motivators" arriba';
+
+  let tabHtml = '';
+  if (currentTab === 'prep') {
+    tabHtml = `
+      <div class="card">
+        <span class="pill amber">Desire · Management 3.0</span>
+        <h2>Preparar: valor, barreras y motivadores</h2>
+        <div class="grid2">
+          <label class="f">¿Para mí este piloto habrá valido la pena si…?<textarea class="in" rows="4" data-f="prep_value">${esc(r.prep_value)}</textarea></label>
+          <label class="f">¿Qué me podría dificultar ejercer este nuevo rol?<textarea class="in" rows="4" data-f="prep_barrier">${esc(r.prep_barrier)}</textarea></label>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:9px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <h2>Moving Motivators</h2>
+            <p class="mut">Autoevaluación del propio arquitecto, completada de forma independiente a través de un enlace. Completa el correo del arquitecto arriba para vincular su resultado a este registro.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px;font-size:13px">
+            <span class="mut">${esc(wizUrl)}</span>
+            <button class="btn ghost" data-act="copyLink" style="min-height:36px;padding:0 9px">Copiar</button>
+          </div>
+        </div>
+        <div>${motResultHtml(r)}</div>
+      </div>
+      <div class="card chartbox">
+        <h2>Radar de observaciones individual</h2>
+        <p class="mut">Tu perfil de observación en este ciclo. El centro indica que el comportamiento no aplicó; se aleja del centro según fue no observado, parcial u observado.</p>
+        ${radarSvg(BEH_SHORT_LABELS, individualObsRadar(r.behaviors), '#d71920', { strokeWidth: 2.5, fillOpacity: 0.28 })}
+      </div>`;
+  } else if (currentTab === 'gemba') {
+    tabHtml = `
+      <div class="card">
+        <span class="pill red">Gemba 1 · Baseline</span>
+        <h2>Observar el trabajo real</h2>
+        <p class="mut" style="margin-bottom:12px">Registra hechos, decisiones y artefactos. "N/A" significa que no apareció en esta situación, no que la persona no tenga la capacidad.</p>
+        <div>${behaviorsHtml(r)}</div>
+      </div>
+      <div class="card">
+        <h2>Flujo real que siguió</h2>
+        <div class="note">Reconstruye los pasos reales que el arquitecto sigue desde que recibe una iniciativa hasta que recomienda o acompaña una decisión. <b>Pregunta Gemba:</b> "Muéstrame qué hiciste primero, luego qué ocurrió y quién participó". Registra el proceso real, no el proceso ideal.</div>
+        <div class="flowhead"><span></span><span>Qué hizo</span><span>Objetivo del paso</span><span>Con quién</span><span>Salida / decisión</span><span>Tipo</span><span>Observaciones</span><span></span></div>
+        <div>${flowHtml(r)}</div>
+        <button class="btn ghost" data-act="addflow">+ Agregar paso</button>
+      </div>`;
+  } else if (currentTab === 'diag' && ready) {
+    tabHtml = `
+      <div class="card">
+        <span class="pill blue">Debrief</span>
+        <h2>El arquitecto habla primero</h2>
+        <div class="grid2">
+          <label class="f">¿Qué hiciste bien respecto del nuevo rol?<textarea class="in" rows="3" data-f="debrief_strength">${esc(r.debrief_strength)}</textarea></label>
+          <label class="f">¿Qué brecha detectas tú?<textarea class="in" rows="3" data-f="debrief_selfgap">${esc(r.debrief_selfgap)}</textarea></label>
+          <label class="f">¿Qué te impidió trabajar diferente?<textarea class="in" rows="3" data-f="debrief_block">${esc(r.debrief_block)}</textarea></label>
+          <label class="f">¿Qué probarías distinto la próxima vez?<textarea class="in" rows="3" data-f="debrief_try">${esc(r.debrief_try)}</textarea></label>
+        </div>
+        <h3 style="margin-top:16px">Conversación sobre el flujo real</h3>
+        <div class="grid2">${flowQAHtml(r)}</div>
+      </div>
+      <div class="card">
+        <h2>Brechas priorizadas</h2>
+        <p class="mut" style="margin-bottom:8px"><b>Conocimiento</b> se refiere a ¿Qué sabe? Es decir, no sabe o no conoce algo necesario, ya sea información, conceptos y marcos que la persona debe comprender. <b>Competencia</b> se refiere a que no integra el conocimiento ni lo ejecuta; responde a ¿Qué logra hacer eficazmente en la práctica?</p>
+        <div class="note">Clasifica el hallazgo por causa principal. No todo se resuelve formando al arquitecto.</div>
+        <div>${gapsHtml(r)}</div>
+        <button class="btn ghost" data-act="addgap">+ Agregar brecha</button>
+      </div>
+      <div class="card">
+        <h2>Condiciones para ejercer el rol</h2>
+        <p class="mut" style="margin-bottom:8px">Permite distinguir brechas personales de barreras del sistema. Una condición no habilitada no debe cargarse solo al arquitecto.</p>
+        <div>${condHtml(r)}</div>
+      </div>`;
+  }
+
+  $('#form').innerHTML = `
+    <div class="card">
+      <div class="grid3">
+        <label class="f">Arquitecto<input class="in" data-f="architect_name" value="${esc(r.architect_name)}" placeholder="Nombre"></label>
+        <label class="f">Macrodominio${macrodomainSelectHtml(r.macrodomain, 'f_macro')}</label>
+        <label class="f">Iniciativa real<input class="in" data-f="initiative_name" value="${esc(r.initiative_name)}" placeholder="Nombre de la iniciativa"></label>
+        <label class="f">Estado de la iniciativa<input class="in" data-f="initiative_status" value="${esc(r.initiative_status)}" placeholder="Ej.: En evaluación, Aprobada, En curso"></label>
+        <label class="f">Referente de Negocio<input class="in" data-f="business_referent" value="${esc(r.business_referent)}" placeholder="Nombre / rol"></label>
+        <label class="f">Correo del arquitecto<input class="in" data-f="architect_email" value="${esc(r.architect_email)}" placeholder="arquitecto@empresa.com"></label>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap">
+        <span class="save">✓ Guardado automático</span>
+        <div style="display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn ghost danger" data-act="deleteRecord">Eliminar registro</button>
+          <button class="btn ghost" data-act="exportOne">Descargar información</button>
+          <button class="btn ghost" data-view="home">Volver al home</button>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab ${currentTab === 'prep' ? 'on' : ''}" data-tab="prep">0 · Resumen</button>
+      <button class="tab ${currentTab === 'gemba' ? 'on' : ''}" data-tab="gemba">1 · Gemba baseline</button>
+      <button class="tab ${currentTab === 'diag' ? 'on' : ''}" data-tab="diag" ${!ready ? 'disabled' : ''} title="${!ready ? 'Registra al menos 1 comportamiento observado y 1 paso de flujo con objetivo/salida antes de continuar' : ''}">2 · Diagnóstico${!ready ? ' ⚠' : ''}</button>
+    </nav>
+    ${tabHtml}
+  `;
+  wireFormInteractions();
+}
+
+function wireFormInteractions() {
+  const r = currentRecord();
+  if (!r) return;
+
+  $$('[data-f]').forEach(el => {
+    el.addEventListener('input', () => { r[el.dataset.f] = el.value; saveDB(); });
+  });
+  const macroSel = $('#f_macro');
+  if (macroSel) macroSel.addEventListener('change', () => { r.macrodomain = macroSel.value; saveDB(); renderForm(); });
+
+  $$('[data-beh-idx]').forEach(el => {
+    const i = +el.dataset.behIdx;
+    if (el.type === 'radio') {
+      el.addEventListener('change', () => { r.behaviors[i].state = el.value; saveDB(); renderForm(); });
+    } else {
+      el.addEventListener('input', () => { r.behaviors[i][el.dataset.behKey] = el.value; saveDB(); });
+    }
+  });
+
+  $$('[data-flow-idx]').forEach(el => {
+    const i = +el.dataset.flowIdx, key = el.dataset.flowKey;
+    if (el.tagName === 'SELECT') el.addEventListener('change', () => { r.flow_steps[i][key] = el.value; saveDB(); renderForm(); });
+    else el.addEventListener('input', () => { r.flow_steps[i][key] = el.value; saveDB(); updateDiagTabState(); });
+  });
+  $$('[data-delflow]').forEach(b => b.addEventListener('click', () => { r.flow_steps.splice(+b.dataset.delflow, 1); saveDB(); renderForm(); }));
+  const addFlowBtn = $('[data-act="addflow"]');
+  if (addFlowBtn) addFlowBtn.addEventListener('click', () => {
+    r.flow_steps.push({ step: '', objective: '', with: '', out: '', waste: '', observations: '' });
+    saveDB(); renderForm();
+  });
+
+  $$('[data-flowqa-idx]').forEach(el => {
+    const i = +el.dataset.flowqaIdx;
+    el.addEventListener('input', () => { r.flow_qa[i] = el.value; saveDB(); });
+  });
+
+  $$('[data-gap-idx]').forEach(el => {
+    const i = +el.dataset.gapIdx, key = el.dataset.gapKey;
+    if (el.tagName === 'SELECT') el.addEventListener('change', () => { r.gaps[i][key] = el.value; saveDB(); renderForm(); });
+    else el.addEventListener('input', () => { r.gaps[i][key] = el.value; saveDB(); });
+  });
+  $$('[data-delgap]').forEach(b => b.addEventListener('click', () => { r.gaps.splice(+b.dataset.delgap, 1); saveDB(); renderForm(); }));
+  const addGapBtn = $('[data-act="addgap"]');
+  if (addGapBtn) addGapBtn.addEventListener('click', () => {
+    r.gaps.push({ text: '', type: TYPES[0], evidence: '', condition: '' });
+    saveDB(); renderForm();
+  });
+
+  $$('[data-cond-idx]').forEach(el => {
+    const i = +el.dataset.condIdx, key = el.dataset.condKey;
+    if (el.tagName === 'SELECT') el.addEventListener('change', () => { r.conditions[i][key] = el.value; saveDB(); renderForm(); });
+    else el.addEventListener('input', () => { r.conditions[i][key] = el.value; saveDB(); });
+  });
+
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    if (b.disabled) return;
+    currentTab = b.dataset.tab;
+    renderForm();
+  }));
+
+  $$('[data-view="home"]').forEach(b => b.addEventListener('click', () => openView('home')));
+
+  const deleteBtn = $('[data-act="deleteRecord"]');
+  if (deleteBtn) deleteBtn.addEventListener('click', () => deleteRecord(r.id));
+
+  const exportBtn = $('[data-act="exportOne"]');
+  if (exportBtn) exportBtn.addEventListener('click', () => exportOne(r.id));
+
+  const copyBtn = $('[data-act="copyLink"]');
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('https://[dominio-real]/motivadores');
+      toast('Enlace copiado');
+    } catch (e) {
+      toast('No se pudo copiar el enlace');
+    }
+  });
+}
+
+/* ================= Public Moving Motivators wizard (/motivadores, simulated as a view) ================= */
+let pubStep = 0; // 0 | 1 | 2 | 'confirmed'
+let pubData = { name: '', email: '', macrodomain: '' };
+let pubOrder = MOT_NAMES.slice();
+let pubImpacts = {};
+let pubDraggedName = null;
+let pubDuplicate = null;
+let pubSubmitting = false;
+let pubError = null;
+
+function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((v || '').trim()); }
+function isIdentValid(d) { return d.name.trim().length > 0 && isValidEmail(d.email) && d.macrodomain.length > 0; }
+function impactFrac(v) { const c = Math.max(-4, Math.min(4, v)); return (4 - c) / 8; }
+
+function headerLongClass(name) { return isLongMotName(name) ? ' long' : ''; }
+
+function renderM3Card(name) {
+  const color = MOT_COLORS[name] || 'var(--navy)';
+  const desc = MOT_DESC[name];
+  return `<div class="m3card">
+    <div class="m3cardin" draggable="true" tabindex="0" data-m3-name="${esc(name)}" aria-label="${esc(name)}: ${esc(desc)}">
+      <div class="m3head${headerLongClass(name)}" style="background:${color}"><b>${esc(name)}</b></div>
+      <div class="m3icon" style="color:${color}">${motivatorIconSvg(name)}</div>
+      <div class="m3moves">
+        <button class="ibtn" data-move="left" data-move-name="${esc(name)}" aria-label="Mover ${esc(name)} a la izquierda">←</button>
+        <button class="ibtn" data-move="right" data-move-name="${esc(name)}" aria-label="Mover ${esc(name)} a la derecha">→</button>
+      </div>
+    </div>
+    <div class="m3tip" style="display:none">${esc(desc)}</div>
+  </div>`;
+}
+
+function renderS2Col(name) {
+  const value = pubImpacts[name] ?? 0;
+  const color = MOT_COLORS[name] || 'var(--navy)';
+  const desc = MOT_DESC[name];
+  const top = impactFrac(value) * 100;
+  return `<div class="s2col">
+    <div class="s2colline"></div>
+    <div class="s2card" data-s2-name="${esc(name)}" tabindex="0" role="slider" aria-label="Impacto de ${esc(name)}" aria-valuemin="-4" aria-valuemax="4" aria-valuenow="${value}" style="top:${top}%">
+      <div class="s2cardin">
+        <div class="s2head${headerLongClass(name)}" style="background:${color}"><b>${esc(name)}</b></div>
+        <div class="s2iconwrap" style="color:${color}">${motivatorIconSvg(name)}</div>
+        <div class="s2val">${value > 0 ? '+' + value : value}</div>
+      </div>
+    </div>
+    <div class="s2tip" data-s2tip-for="${esc(name)}" style="display:none">${esc(desc)}</div>
+  </div>`;
+}
+
+function pubStep0Html() {
+  return `<div class="card">
+    <span class="pill blue">Paso 0 · Identificación</span>
+    <h2>Antes de empezar</h2>
+    <div style="display:flex;flex-direction:column;gap:11px">
+      <label class="f">Nombre<input class="in" id="pubName" value="${esc(pubData.name)}" placeholder="Tu nombre completo"></label>
+      <label class="f">Correo electrónico<input class="in" id="pubEmail" type="email" value="${esc(pubData.email)}" placeholder="tu.correo@empresa.com">
+        <span id="pubEmailErr" style="display:${pubData.email && !isValidEmail(pubData.email) ? 'block' : 'none'};color:var(--red);font-size:11px;font-weight:400;margin-top:4px">Ingresá un correo electrónico válido.</span>
+      </label>
+      <label class="f">Macrodominio<select class="in" id="pubMacro">
+        <option value="">Seleccioná tu macrodominio</option>
+        ${PUBLIC_MACRODOMAINS.map(m => `<option value="${esc(m)}" ${pubData.macrodomain === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
+      </select></label>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px">
+      <button class="btn primary" id="pubNext0" ${!isIdentValid(pubData) ? 'disabled' : ''}>Siguiente</button>
+    </div>
+  </div>`;
+}
+
+function pubStep1Html() {
+  return `<div class="card">
+    <span class="pill blue">Paso 1 · Ordenar</span>
+    <h2>¿Qué te mueve?</h2>
+    <p class="mut">Arrastre las tarjetas de (← mayor) a (menor →) importancia, según su descripción.</p>
+    <div class="s1top"><span>← Más importante</span><span>Menos importante →</span></div>
+    <div class="s1wrap" style="margin-top:64px">${pubOrder.map(n => renderM3Card(n)).join('')}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px">
+      <button class="btn ghost" id="pubBack1">Atrás</button>
+      <button class="btn primary" id="pubNext1">Siguiente</button>
+    </div>
+  </div>`;
+}
+
+function pubStep2Html() {
+  const levels = [4, 3, 2, 1, 0, -1, -2, -3, -4];
+  return `<div class="card">
+    <span class="pill blue">Paso 2 · Impacto</span>
+    <h2>¿En qué medida los cambios fomentan o impactan estos valores, actualmente en tu entorno laboral?</h2>
+    <p class="mut">Ordene las tarjetas hacia arriba (muy fomentado) y hacia abajo (muy negativo); en el medio es indiferente o neutral.</p>
+    <div style="display:flex">
+      <div class="s2labels" style="height:320px">${levels.map(l => `<span style="top:${impactFrac(l) * 100}%">${l > 0 ? '+' + l : l}</span>`).join('')}</div>
+      <div class="s2track" id="s2track" style="height:320px">
+        ${levels.map(l => `<div class="s2line" style="top:${impactFrac(l) * 100}%"></div>`).join('')}
+        <div class="s2grid">${pubOrder.map(n => renderS2Col(n)).join('')}</div>
+      </div>
+    </div>
+    ${pubError ? `<p class="note" style="border-left-color:var(--red);background:#fff0f1;color:var(--red)">${esc(pubError)}</p>` : ''}
+    <div style="display:flex;justify-content:space-between;margin-top:16px">
+      <button class="btn ghost" id="pubBack2" ${pubSubmitting ? 'disabled' : ''}>Atrás</button>
+      <button class="btn primary" id="pubSubmit" ${pubSubmitting ? 'disabled' : ''}>${pubSubmitting ? 'Enviando…' : 'Enviar'}</button>
+    </div>
+  </div>`;
+}
+
+function pubDuplicateModalHtml() {
+  if (!pubDuplicate) return '';
+  const date = new Date(pubDuplicate.submittedAt).toLocaleDateString('es-AR');
+  return `<div class="modal" id="pubDupModal"><div class="modalbox">
+    <h2>Ya existe un registro</h2>
+    <p class="mut">Ya existe un registro con este nombre o correo, de ${esc(date)}. Si continúas, se eliminará el anterior y se guardará esta nueva información.</p>
+    <div style="display:flex;justify-content:flex-end;gap:9px">
+      <button class="btn ghost" id="pubDupCancel" ${pubSubmitting ? 'disabled' : ''}>Cancelar</button>
+      <button class="btn primary" id="pubDupReplace" ${pubSubmitting ? 'disabled' : ''}>Reemplazar</button>
+    </div>
+  </div></div>`;
+}
+
+function pubConfirmedHtml() {
+  return `<div class="pubinner narrow"><div class="card" style="text-align:center">
+    <h2>¡Gracias!</h2><p class="mut">Tu información fue enviada.</p>
+    <button class="btn ghost" id="pubExitConfirmed" style="margin-top:12px">[Demo] ← Volver al Home del equipo</button>
+  </div></div>`;
+}
+
+function renderPublic() {
+  const root = $('#publicView');
+  if (pubStep === 'confirmed') {
+    root.innerHTML = pubConfirmedHtml();
+    const btn = $('#pubExitConfirmed'); if (btn) btn.onclick = () => openView('home');
+    return;
+  }
+  const wide = pubStep !== 0;
+  let stepHtml = pubStep === 0 ? pubStep0Html() : pubStep === 1 ? pubStep1Html() : pubStep2Html();
+  root.innerHTML = `<div class="pubinner ${wide ? 'wide' : 'narrow'}">
+    <button class="pubexit" id="pubExit">[Demo] ← Volver al Home del equipo</button>
+    <div class="pubbrand">Experimento Gemba · Arquitectura IB<small>Moving Motivators · autoevaluación</small></div>
+    ${stepHtml}
+  </div>${pubDuplicateModalHtml()}`;
+  wireStepInteractions();
+}
+
+function wireStep1() {
+  $$('.m3cardin[data-m3-name]').forEach(el => {
+    const name = el.dataset.m3Name;
+    const tip = el.parentElement.querySelector('.m3tip');
+    el.addEventListener('dragstart', () => { pubDraggedName = name; });
+    el.addEventListener('dragover', e => e.preventDefault());
+    el.addEventListener('drop', () => {
+      if (!pubDraggedName || pubDraggedName === name) return;
+      const from = pubOrder.indexOf(pubDraggedName), to = pubOrder.indexOf(name);
+      if (from === -1 || to === -1) return;
+      const next = pubOrder.slice();
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      pubOrder = next;
+      pubDraggedName = null;
+      renderPublic();
+    });
+    el.addEventListener('mouseenter', () => { if (tip) tip.style.display = 'block'; });
+    el.addEventListener('mouseleave', () => { if (tip) tip.style.display = 'none'; });
+    el.addEventListener('focus', () => { if (tip) tip.style.display = 'block'; });
+    el.addEventListener('blur', () => { if (tip) tip.style.display = 'none'; });
+  });
+  $$('[data-move]').forEach(btn => {
+    btn.onclick = () => {
+      const name = btn.dataset.moveName, dir = btn.dataset.move;
+      const idx = pubOrder.indexOf(name);
+      const target = dir === 'left' ? idx - 1 : idx + 1;
+      if (target < 0 || target >= pubOrder.length) return;
+      const next = pubOrder.slice();
+      [next[idx], next[target]] = [next[target], next[idx]];
+      pubOrder = next;
+      renderPublic();
+    };
+  });
+  const back = $('#pubBack1'); if (back) back.onclick = () => { pubStep = 0; renderPublic(); };
+  const next = $('#pubNext1'); if (next) next.onclick = () => { pubStep = 2; renderPublic(); };
+}
+
+function wireStep2() {
+  const track = $('#s2track');
+  $$('.s2card').forEach(card => {
+    const name = card.dataset.s2Name;
+    const tip = card.parentElement.querySelector('.s2tip');
+    function showTip() { if (tip) tip.style.display = 'block'; }
+    function hideTip() { if (tip) tip.style.display = 'none'; }
+    function commit(value) {
+      value = Math.max(-4, Math.min(4, Math.round(value)));
+      pubImpacts[name] = value;
+      card.style.top = (impactFrac(value) * 100) + '%';
+      card.setAttribute('aria-valuenow', value);
+      const valEl = card.querySelector('.s2val');
+      if (valEl) valEl.textContent = value > 0 ? '+' + value : value;
+    }
+    card.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      showTip();
+      function onMove(ev) {
+        const rect = track.getBoundingClientRect();
+        const frac = (ev.clientY - rect.top) / rect.height;
+        commit(4 - Math.max(0, Math.min(1, frac)) * 8);
+      }
+      function onUp() {
+        hideTip();
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      }
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+    card.addEventListener('mouseenter', showTip);
+    card.addEventListener('mouseleave', hideTip);
+    card.addEventListener('focus', showTip);
+    card.addEventListener('blur', hideTip);
+    card.addEventListener('keydown', e => {
+      const current = pubImpacts[name] ?? 0;
+      if (e.key === 'ArrowUp') { e.preventDefault(); commit(current + 1); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); commit(current - 1); }
+    });
+  });
+  const back = $('#pubBack2'); if (back) back.onclick = () => { if (!pubSubmitting) { pubStep = 1; renderPublic(); } };
+  const submit = $('#pubSubmit'); if (submit) submit.onclick = () => { if (!pubSubmitting) pubSubmit(false); };
+}
+
+function wireStepInteractions() {
+  const exitBtn = $('#pubExit');
+  if (exitBtn) exitBtn.onclick = () => openView('home');
+
+  if (pubStep === 0) {
+    const nameEl = $('#pubName'), emailEl = $('#pubEmail'), macroEl = $('#pubMacro'), nextBtn = $('#pubNext0'), errEl = $('#pubEmailErr');
+    function updateNext() { nextBtn.disabled = !isIdentValid(pubData); }
+    nameEl.oninput = e => { pubData.name = e.target.value; updateNext(); };
+    emailEl.oninput = e => {
+      pubData.email = e.target.value;
+      const valid = isValidEmail(pubData.email);
+      errEl.style.display = pubData.email && !valid ? 'block' : 'none';
+      updateNext();
+    };
+    macroEl.onchange = e => { pubData.macrodomain = e.target.value; updateNext(); };
+    nextBtn.onclick = () => { if (isIdentValid(pubData)) { pubStep = 1; renderPublic(); } };
+  } else if (pubStep === 1) {
+    wireStep1();
+  } else if (pubStep === 2) {
+    wireStep2();
+  }
+
+  const dupCancel = $('#pubDupCancel'); if (dupCancel) dupCancel.onclick = () => { pubDuplicate = null; renderPublic(); };
+  const dupReplace = $('#pubDupReplace'); if (dupReplace) dupReplace.onclick = () => pubSubmit(true);
+}
+
+function pubSubmit(confirmReplace) {
+  pubSubmitting = true;
+  pubError = null;
+  renderPublic();
+  setTimeout(() => {
+    const name = pubData.name.trim(), email = pubData.email.trim();
+    const nameLower = name.toLowerCase(), emailLower = email.toLowerCase();
+    const dupIdx = DB.submissions.findIndex(s => s.name.trim().toLowerCase() === nameLower || s.email.trim().toLowerCase() === emailLower);
+
+    if (dupIdx !== -1 && !confirmReplace) {
+      pubDuplicate = {
+        name: DB.submissions[dupIdx].name,
+        email: DB.submissions[dupIdx].email,
+        submittedAt: DB.submissions[dupIdx].submittedAt,
+      };
+      pubSubmitting = false;
+      renderPublic();
+      return;
+    }
+
+    const submission = {
+      name, email, macrodomain: pubData.macrodomain,
+      submittedAt: new Date().toISOString(),
+      priorities: pubOrder.map((m, i) => ({ motivator: m, priorityOrder: i + 1 })),
+      impacts: MOT_NAMES.map(m => ({ motivator: m, impact: pubImpacts[m] ?? 0 })),
+    };
+    if (dupIdx !== -1) DB.submissions.splice(dupIdx, 1);
+    DB.submissions.push(submission);
+    saveDB();
+
+    pubSubmitting = false;
+    pubDuplicate = null;
+    pubStep = 'confirmed';
+    renderPublic();
+  }, 350);
+}
+
+/* ================= View switching ================= */
+function openView(id) {
+  $('#mainHeader').style.display = id === 'public' ? 'none' : '';
+  $('#home').classList.toggle('hidden', id !== 'home');
+  $('#form').classList.toggle('hidden', id !== 'form');
+  $('#publicView').classList.toggle('hidden', id !== 'public');
+
+  if (id === 'home') {
+    renderHome();
+  } else if (id === 'form') {
+    renderForm();
+  } else if (id === 'public') {
+    pubStep = 0;
+    pubData = { name: '', email: '', macrodomain: '' };
+    pubOrder = MOT_NAMES.slice();
+    pubImpacts = {};
+    pubDuplicate = null;
+    pubError = null;
+    pubSubmitting = false;
+    pubDraggedName = null;
+    renderPublic();
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ================= Export / Import (always appends on import, never replaces) ================= */
+function downloadJson(filename, data) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function todayStamp() { return new Date().toISOString().slice(0, 10); }
+
+function exportAll() {
+  downloadJson(`respaldo_gemba_arquitectura_ib_${todayStamp()}.json`, DB);
+  toast('Respaldo descargado');
+}
+
+function exportOne(id) {
+  const r = DB.records.find(x => x.id === id);
+  if (!r) return;
+  const relatedSubs = DB.submissions.filter(s =>
+    r.architect_email && s.email.trim().toLowerCase() === r.architect_email.trim().toLowerCase(),
+  );
+  downloadJson(`respaldo_gemba_${id}_${todayStamp()}.json`, { records: [r], submissions: relatedSubs });
+  toast('Respaldo descargado');
+}
+
+function importFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed || !Array.isArray(parsed.records)) throw new Error('invalid');
+      // Always appends — never replaces or deletes existing data (see
+      // frontend's exportImport.ts / records.service.ts import semantics).
+      DB.records = DB.records.concat(parsed.records);
+      if (Array.isArray(parsed.submissions)) DB.submissions = DB.submissions.concat(parsed.submissions);
+      saveDB();
+      $('#importModal').classList.add('hidden');
+      openView('home');
+      toast('Información cargada');
+    } catch (err) {
+      toast('El archivo no es un respaldo válido');
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ================= Static chrome wiring (header, import modal) ================= */
+$$('[data-view]').forEach(b => b.addEventListener('click', () => openView(b.dataset.view)));
+$('[data-act="export"]').addEventListener('click', exportAll);
+$('[data-act="openImport"]').addEventListener('click', () => $('#importModal').classList.remove('hidden'));
+$('[data-act="closeImport"]').addEventListener('click', () => $('#importModal').classList.add('hidden'));
+$('[data-act="import"]').addEventListener('click', () => {
+  const file = $('#importFile').files[0];
+  if (!file) { toast('Selecciona un archivo JSON'); return; }
+  importFile(file);
+});
+
+/* ================= Init ================= */
+openView('home');
+})();
+</script>
+</body></html>
+
