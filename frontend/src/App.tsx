@@ -168,7 +168,7 @@ function App() {
               className="border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white font-bold text-[#44516a]"
               onClick={handleExportAll}
             >
-              Descargar información
+              Descargar respaldo
             </button>
             <button
               className="border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white font-bold text-[#44516a]"

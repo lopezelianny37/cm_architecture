@@ -90,5 +90,7 @@ export function useRecordForm(recordId: string) {
     [recordId, toast],
   );
 
-  return { record, motivators, setMotivators, loading, updateField, saveMotivators, toast };
+  const deleteRecord = useCallback(() => apiClient.delete(`/api/records/${recordId}`), [recordId]);
+
+  return { record, motivators, setMotivators, loading, updateField, saveMotivators, deleteRecord, toast };
 }

@@ -9,6 +9,7 @@ vi.mock('../lib/apiClient', () => ({
     get: vi.fn(),
     patch: vi.fn(),
     post: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
@@ -110,5 +111,22 @@ describe('useRecordForm', () => {
 
     expect(result.current.record?.architect_name).toBe('Mantener');
     expect(result.current.record?.prep_value).toBe('solo esto cambia');
+  });
+
+  it('deleteRecord calls DELETE on this record\'s own endpoint', async () => {
+    vi.mocked(apiClient.get).mockImplementation((path: string) => {
+      if (path.endsWith('/motivators')) return Promise.resolve([]);
+      return Promise.resolve(buildRecord());
+    });
+    vi.mocked(apiClient.delete).mockResolvedValue({ id: 'r1' });
+
+    const { result } = renderHook(() => useRecordForm('r1'));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    await act(async () => {
+      await result.current.deleteRecord();
+    });
+
+    expect(apiClient.delete).toHaveBeenCalledWith('/api/records/r1');
   });
 });

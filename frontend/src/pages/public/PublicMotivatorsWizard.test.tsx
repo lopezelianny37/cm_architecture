@@ -30,10 +30,10 @@ describe('PublicMotivatorsWizard', () => {
     render(<PublicMotivatorsWizard />);
 
     expect(screen.getByText('Paso 0 · Identificación')).toBeInTheDocument();
-    // The authenticated app's header has "Salir", "Descargar información",
+    // The authenticated app's header has "Salir", "Descargar respaldo",
     // "Cargar información" — none of that belongs on a public, login-free page.
     expect(screen.queryByText('Salir')).not.toBeInTheDocument();
-    expect(screen.queryByText('Descargar información')).not.toBeInTheDocument();
+    expect(screen.queryByText('Descargar respaldo')).not.toBeInTheDocument();
     expect(screen.queryByText('Cargar información')).not.toBeInTheDocument();
   });
 

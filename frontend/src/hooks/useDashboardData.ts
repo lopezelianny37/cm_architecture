@@ -105,6 +105,17 @@ export function useDashboardData() {
     [refetch],
   );
 
+  const deleteRecord = useCallback(
+    async (id: string) => {
+      await apiClient.delete(`/api/records/${id}`);
+      // Re-fetches records/metrics/radars/scope-progress so the roster row
+      // disappears and every count/chart recomputes without the deleted
+      // record in one shot.
+      refetch();
+    },
+    [refetch],
+  );
+
   return {
     macrodomain,
     setMacrodomain,
@@ -121,5 +132,6 @@ export function useDashboardData() {
     loading,
     refetch,
     createRecord,
+    deleteRecord,
   };
 }

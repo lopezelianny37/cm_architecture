@@ -32,7 +32,7 @@ function defaultConditions(): ConditionEntry[] {
 }
 
 export function FormView({ recordId, onBack }: FormViewProps) {
-  const { record, loading, updateField, toast } = useRecordForm(recordId);
+  const { record, loading, updateField, deleteRecord, toast } = useRecordForm(recordId);
   const motivatorsWizardUrl = `${window.location.origin}/motivadores`;
 
   async function handleCopyMotivatorsLink() {
@@ -111,6 +111,7 @@ export function FormView({ recordId, onBack }: FormViewProps) {
     return <div className="max-w-[1280px] mx-auto p-5">Cargando…</div>;
   }
 
+  const currentRecord = record;
   const currentBehaviors = behaviors;
   const currentFlowSteps = flowSteps;
   const currentFlowQa = flowQa;
@@ -139,6 +140,20 @@ export function FormView({ recordId, onBack }: FormViewProps) {
       toast.show('Respaldo descargado');
     } catch {
       toast.show('No se pudo descargar el respaldo');
+    }
+  }
+
+  async function handleDeleteRecord() {
+    const confirmed = window.confirm(
+      `¿Eliminar el registro de ${currentRecord.architect_name || 'este arquitecto'}? Esta acción no se puede deshacer.`,
+    );
+    if (!confirmed) return;
+
+    try {
+      await deleteRecord();
+      onBack();
+    } catch {
+      toast.show('No se pudo eliminar el registro');
     }
   }
 
@@ -189,10 +204,17 @@ export function FormView({ recordId, onBack }: FormViewProps) {
           <div className="print:hidden flex gap-[9px] flex-col tablet:flex-row w-full tablet:w-auto">
             <button
               type="button"
+              className="border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white text-[var(--red)]"
+              onClick={handleDeleteRecord}
+            >
+              Eliminar registro
+            </button>
+            <button
+              type="button"
               className="border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white"
               onClick={handleExportRecord}
             >
-              Descargar respaldo completo
+              Descargar información
             </button>
             <button
               type="button"

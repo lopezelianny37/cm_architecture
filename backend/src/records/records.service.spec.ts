@@ -403,3 +403,54 @@ describe('RecordsService.create/update — architect-name uniqueness (app-level,
     ).rejects.toThrow('Record not found');
   });
 });
+
+describe('RecordsService.remove', () => {
+  function makeService(result: { data: any; error: any }) {
+    const deleteMock = jest.fn().mockReturnThis();
+    const eqMock = jest.fn().mockReturnThis();
+    const fromMock = jest.fn().mockReturnValue({
+      delete: deleteMock,
+      eq: eqMock,
+      select: jest.fn().mockReturnThis(),
+      maybeSingle: jest.fn().mockResolvedValue(result),
+    });
+    const client = { from: fromMock };
+    const db = {
+      getUserClient: jest.fn().mockReturnValue(client),
+    } as unknown as DatabaseService;
+    const motivatorsService = {} as unknown as MotivatorsService;
+    const service = new RecordsService(db, motivatorsService);
+    return { service, fromMock, deleteMock, eqMock };
+  }
+
+  it('deletes the record and returns its id when the caller owns it', async () => {
+    const { service } = makeService({ data: { id: 'record-1' }, error: null });
+
+    const result = await service.remove('token', 'user-1', 'record-1');
+
+    expect(result).toEqual({ id: 'record-1' });
+  });
+
+  it("the delete query is explicitly scoped to the caller's own user_id (defense in depth alongside RLS's DELETE policy)", async () => {
+    const { service, eqMock } = makeService({ data: { id: 'record-1' }, error: null });
+
+    await service.remove('token', 'user-1', 'record-1');
+
+    expect(eqMock).toHaveBeenCalledWith('id', 'record-1');
+    expect(eqMock).toHaveBeenCalledWith('user_id', 'user-1');
+  });
+
+  it('throws NotFoundException when the id does not exist at all', async () => {
+    const { service } = makeService({ data: null, error: null });
+
+    await expect(service.remove('token', 'user-1', 'missing')).rejects.toThrow('Record not found');
+  });
+
+  it("throws NotFoundException when the record belongs to a different user — the explicit .eq(user_id) makes the delete match 0 rows, same as if RLS alone had blocked it", async () => {
+    const { service } = makeService({ data: null, error: null });
+
+    await expect(
+      service.remove('token', 'user-1', 'someone-elses-record'),
+    ).rejects.toThrow('Record not found');
+  });
+});

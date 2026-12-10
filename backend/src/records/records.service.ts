@@ -281,4 +281,32 @@ export class RecordsService {
 
     return { ...data, isComplete: isRecordComplete(data) };
   }
+
+  async remove(accessToken: string, userId: string, id: string) {
+    const client = this.db.getUserClient(accessToken);
+
+    const { data, error } = await client
+      .from('gemba_records')
+      .delete()
+      .eq('id', id)
+      // Explicit app-level ownership check, same "doble capa" reasoning as
+      // update(): RLS's own DELETE policy (verified still owner-only,
+      // unaffected by the shared-roster SELECT change) already blocks a
+      // cross-user delete at the DB layer; this .eq() is a second,
+      // independent layer written in this code, not inherited from a
+      // policy that could be weakened later without anyone noticing here.
+      .eq('user_id', userId)
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(error.message);
+    }
+
+    if (!data) {
+      throw new NotFoundException('Record not found');
+    }
+
+    return { id: data.id };
+  }
 }

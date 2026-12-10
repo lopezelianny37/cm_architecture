@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { SupabaseAuthGuard } from '@/auth/supabase-auth.guard';
 import { CurrentUser, CurrentUserPayload } from '@/auth/decorators/current-user.decorator';
 import { AccessToken } from '@/auth/decorators/access-token.decorator';
@@ -56,5 +56,14 @@ export class RecordsController {
     @Body() body: UpdateRecordDto,
   ) {
     return this.recordsService.update(token, user.id, id, body);
+  }
+
+  @Delete(':id')
+  deleteRecord(
+    @AccessToken() token: string,
+    @CurrentUser() user: CurrentUserPayload,
+    @Param('id') id: string,
+  ) {
+    return this.recordsService.remove(token, user.id, id);
   }
 }

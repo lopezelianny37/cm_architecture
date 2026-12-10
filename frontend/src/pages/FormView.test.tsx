@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FormView } from './FormView';
 import { apiClient } from '../lib/apiClient';
 import type { RecordDetail } from '../types/api';
@@ -9,6 +9,7 @@ vi.mock('../lib/apiClient', () => ({
     get: vi.fn(),
     post: vi.fn(),
     patch: vi.fn(),
+    delete: vi.fn(),
   },
 }));
 
@@ -250,5 +251,51 @@ describe('FormView — enlace público del wizard (movido desde Home)', () => {
       expect(writeText).toHaveBeenCalledWith(`${window.location.origin}/motivadores`),
     );
     expect(await screen.findByText('Enlace copiado')).toBeInTheDocument();
+  });
+});
+
+describe('FormView — eliminar registro', () => {
+  let confirmSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.mocked(apiClient.get).mockReset();
+    vi.mocked(apiClient.delete).mockReset();
+    confirmSpy = vi.spyOn(window, 'confirm');
+  });
+
+  afterEach(() => {
+    confirmSpy.mockRestore();
+  });
+
+  it('asks for confirmation naming the architect, deletes, and navigates back to Home', async () => {
+    confirmSpy.mockReturnValue(true);
+    mockGet(buildRecord({ architect_name: 'Ana Pérez' }));
+    vi.mocked(apiClient.delete).mockResolvedValue({ id: 'r1' });
+    const onBack = vi.fn();
+
+    render(<FormView recordId="r1" onBack={onBack} />);
+    await waitFor(() => screen.getByText('Eliminar registro'));
+
+    fireEvent.click(screen.getByText('Eliminar registro'));
+
+    expect(confirmSpy).toHaveBeenCalledWith(
+      '¿Eliminar el registro de Ana Pérez? Esta acción no se puede deshacer.',
+    );
+    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledWith('/api/records/r1'));
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
+  });
+
+  it('does not delete or navigate away when the confirmation is cancelled', async () => {
+    confirmSpy.mockReturnValue(false);
+    mockGet(buildRecord());
+    const onBack = vi.fn();
+
+    render(<FormView recordId="r1" onBack={onBack} />);
+    await waitFor(() => screen.getByText('Eliminar registro'));
+
+    fireEvent.click(screen.getByText('Eliminar registro'));
+
+    expect(apiClient.delete).not.toHaveBeenCalled();
+    expect(onBack).not.toHaveBeenCalled();
   });
 });
