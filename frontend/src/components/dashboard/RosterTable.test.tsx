@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { RosterTable } from './RosterTable';
 import type { RecordRow } from '../../types/api';
 
@@ -20,9 +20,8 @@ function buildRow(overrides: Partial<RecordRow> = {}): RecordRow {
 
 function renderTable(records: RecordRow[]) {
   const onOpen = vi.fn<(id: string) => void>();
-  const onDelete = vi.fn<(id: string) => void>();
-  const utils = render(<RosterTable records={records} onOpen={onOpen} onDelete={onDelete} />);
-  return { ...utils, onOpen, onDelete };
+  const utils = render(<RosterTable records={records} onOpen={onOpen} />);
+  return { ...utils, onOpen };
 }
 
 describe('RosterTable — columna Estado de la iniciativa', () => {
@@ -53,7 +52,6 @@ describe('RosterTable — roster compartido (isOwner)', () => {
   it('does NOT render any button (not a disabled one either) on rows owned by other users', () => {
     renderTable([buildRow({ id: 'theirs', architect_name: 'De otro usuario', isOwner: false })]);
     expect(screen.queryByText('Abrir')).not.toBeInTheDocument();
-    expect(screen.queryByText('Eliminar')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
@@ -80,43 +78,5 @@ describe('RosterTable — roster compartido (isOwner)', () => {
     expect(names[mineIndexes[1]]).toContain('Mío 2');
     expect(names[theirsIndexes[0]]).toContain('Otro 1');
     expect(names[theirsIndexes[1]]).toContain('Otro 2');
-  });
-});
-
-describe('RosterTable — eliminar registro', () => {
-  let confirmSpy: ReturnType<typeof vi.spyOn>;
-
-  beforeEach(() => {
-    confirmSpy = vi.spyOn(window, 'confirm');
-  });
-
-  afterEach(() => {
-    confirmSpy.mockRestore();
-  });
-
-  it('shows "Eliminar" only on the caller\'s own rows, same as "Abrir"', () => {
-    renderTable([buildRow({ id: 'mine', isOwner: true })]);
-    expect(screen.getByText('Eliminar')).toBeInTheDocument();
-  });
-
-  it('asks for confirmation naming the architect before deleting', () => {
-    confirmSpy.mockReturnValue(true);
-    const { onDelete } = renderTable([buildRow({ id: 'r1', architect_name: 'Ana Pérez', isOwner: true })]);
-
-    fireEvent.click(screen.getByText('Eliminar'));
-
-    expect(confirmSpy).toHaveBeenCalledWith(
-      '¿Eliminar el registro de Ana Pérez? Esta acción no se puede deshacer.',
-    );
-    expect(onDelete).toHaveBeenCalledWith('r1');
-  });
-
-  it('does not call onDelete when the confirmation is cancelled', () => {
-    confirmSpy.mockReturnValue(false);
-    const { onDelete } = renderTable([buildRow({ id: 'r1', isOwner: true })]);
-
-    fireEvent.click(screen.getByText('Eliminar'));
-
-    expect(onDelete).not.toHaveBeenCalled();
   });
 });

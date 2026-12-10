@@ -3,10 +3,9 @@ import type { RecordRow } from '../../types/api';
 interface RosterTableProps {
   records: RecordRow[];
   onOpen: (id: string) => void;
-  onDelete: (id: string) => void;
 }
 
-export function RosterTable({ records, onOpen, onDelete }: RosterTableProps) {
+export function RosterTable({ records, onOpen }: RosterTableProps) {
   if (records.length === 0) {
     return (
       <div className="text-center py-[30px] text-[var(--mut)]">
@@ -72,28 +71,12 @@ export function RosterTable({ records, onOpen, onDelete }: RosterTableProps) {
                 <td className="p-[9px] border-b border-[var(--line)] whitespace-nowrap">{gapsCount}</td>
                 <td className="p-[9px] border-b border-[var(--line)] whitespace-nowrap">
                   {r.isOwner && (
-                    <div className="flex gap-[6px]">
-                      <button
-                        className="print:hidden border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white"
-                        onClick={() => onOpen(r.id)}
-                      >
-                        Abrir
-                      </button>
-                      <button
-                        className="print:hidden border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white text-[var(--red)]"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              `¿Eliminar el registro de ${r.architect_name || 'este arquitecto'}? Esta acción no se puede deshacer.`,
-                            )
-                          ) {
-                            onDelete(r.id);
-                          }
-                        }}
-                      >
-                        Eliminar
-                      </button>
-                    </div>
+                    <button
+                      className="print:hidden border border-[var(--line)] rounded-lg px-3 min-h-11 bg-white"
+                      onClick={() => onOpen(r.id)}
+                    >
+                      Abrir
+                    </button>
                   )}
                 </td>
               </tr>

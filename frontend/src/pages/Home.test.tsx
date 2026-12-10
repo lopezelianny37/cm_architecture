@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Home } from './Home';
 import { apiClient } from '../lib/apiClient';
 import { MOT_NAMES } from '../constants/gemba.constants';
@@ -203,72 +203,5 @@ describe('Home — crear nuevo arquitecto/ciclo', () => {
       }),
     );
     expect(onOpenRecord).toHaveBeenCalledWith('new-record-id');
-  });
-});
-
-describe('Home — eliminar arquitecto desde el roster', () => {
-  const ownedRecord = {
-    id: 'r1',
-    architect_name: 'Ana Pérez',
-    macrodomain: 'Business Line',
-    initiative_name: null,
-    initiative_status: null,
-    gaps: [],
-    csat_score: null,
-    isComplete: false,
-    isOwner: true,
-  };
-
-  function mockApiGetWithRecord(records: unknown[]) {
-    vi.mocked(apiClient.get).mockImplementation((path: string) => {
-      if (path.includes('/api/dashboard/motivators-summary')) return Promise.resolve(emptySummary());
-      if (path.includes('/api/dashboard/metrics')) return Promise.resolve(EMPTY_METRICS);
-      if (path.includes('/api/dashboard/radars')) return Promise.resolve(EMPTY_RADARS);
-      if (path.includes('/api/dashboard/scope-progress')) return Promise.resolve({ completionSum: 0 });
-      if (path.includes('/api/settings')) return Promise.resolve({ targetScope: 5 });
-      if (path.includes('/api/records')) return Promise.resolve({ records, total: records.length, hasMore: false });
-      return Promise.reject(new Error(`unexpected path: ${path}`));
-    });
-  }
-
-  let confirmSpy: ReturnType<typeof vi.spyOn>;
-
-  beforeEach(() => {
-    vi.mocked(apiClient.get).mockReset();
-    vi.mocked(apiClient.delete).mockReset();
-    confirmSpy = vi.spyOn(window, 'confirm');
-  });
-
-  afterEach(() => {
-    confirmSpy.mockRestore();
-  });
-
-  it('deletes the record and refetches the roster/metrics when confirmed', async () => {
-    confirmSpy.mockReturnValue(true);
-    mockApiGetWithRecord([ownedRecord]);
-    vi.mocked(apiClient.delete).mockResolvedValue({ id: 'r1' });
-
-    render(<Home onOpenRecord={() => {}} />);
-    await waitFor(() => screen.getByText('Ana Pérez'));
-
-    const callsBeforeDelete = vi.mocked(apiClient.get).mock.calls.length;
-    fireEvent.click(screen.getByText('Eliminar'));
-
-    await waitFor(() => expect(apiClient.delete).toHaveBeenCalledWith('/api/records/r1'));
-    await waitFor(() =>
-      expect(vi.mocked(apiClient.get).mock.calls.length).toBeGreaterThan(callsBeforeDelete),
-    );
-  });
-
-  it('does not call the delete API when the confirmation is cancelled', async () => {
-    confirmSpy.mockReturnValue(false);
-    mockApiGetWithRecord([ownedRecord]);
-
-    render(<Home onOpenRecord={() => {}} />);
-    await waitFor(() => screen.getByText('Ana Pérez'));
-
-    fireEvent.click(screen.getByText('Eliminar'));
-
-    expect(apiClient.delete).not.toHaveBeenCalled();
   });
 });

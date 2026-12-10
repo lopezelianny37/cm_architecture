@@ -30,7 +30,6 @@ export function Home({ onOpenRecord }: HomeProps) {
     settings,
     updateTargetScope,
     createRecord,
-    deleteRecord,
   } = useDashboardData();
 
   const [newArchitectName, setNewArchitectName] = useState('');
@@ -165,7 +164,7 @@ export function Home({ onOpenRecord }: HomeProps) {
 
       <div className="card bg-white border border-[var(--line)] rounded-2xl p-[18px] shadow-[var(--shadow)]">
         <h2 className="text-[19px] m-0 mb-2">Seguimiento de arquitectos</h2>
-        <RosterTable records={records} onOpen={onOpenRecord} onDelete={deleteRecord} />
+        <RosterTable records={records} onOpen={onOpenRecord} />
       </div>
     </div>
   );

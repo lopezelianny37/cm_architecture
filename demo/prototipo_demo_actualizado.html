@@ -472,9 +472,8 @@ function renderHome() {
           <td>${esc(r.initiative_status || '—')}</td>
           <td><span class="pill ${complete ? 'green' : 'amber'}">${complete ? 'Completo' : 'En curso'}</span></td>
           <td>${gapsCount}</td>
-          <td style="display:flex;gap:6px">
+          <td>
             <button class="btn ghost" data-open="${esc(r.id)}">Abrir</button>
-            <button class="btn ghost danger" data-delete="${esc(r.id)}">Eliminar</button>
           </td>
         </tr>`;
       }).join('');
@@ -556,12 +555,10 @@ function renderHome() {
 }
 
 function wireHomeInteractions() {
-  // Wired FIRST and on their own: these are the interactions that must
-  // never be skipped. If anything below throws (a selector not matching
-  // for any reason), it must not be able to prevent "Abrir"/"Eliminar"
-  // from working.
+  // Wired FIRST and on its own: this is the interaction that must never be
+  // skipped. If anything below throws (a selector not matching for any
+  // reason), it must not be able to prevent "Abrir" from working.
   $$('[data-open]').forEach(b => b.addEventListener('click', () => openForm(b.dataset.open)));
-  $$('[data-delete]').forEach(b => b.addEventListener('click', () => deleteRecord(b.dataset.delete)));
 
   try {
     $('#target').addEventListener('input', e => {
