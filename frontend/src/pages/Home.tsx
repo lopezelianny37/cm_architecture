@@ -56,10 +56,6 @@ export function Home({ onOpenRecord }: HomeProps) {
             completionSum={completionSum}
             onTargetChange={updateTargetScope}
           />
-          <p className="text-[var(--mut)] mt-2">
-            El alcance crece por ciclos: MVP de 5 arquitectos → piloto ampliado → expansión →
-            escala, según evidencia.
-          </p>
           <div className="flex gap-2 mt-2 flex-col tablet:flex-row">
             <input
               className="border border-[var(--line)] rounded-lg p-2 flex-1 min-h-11"
